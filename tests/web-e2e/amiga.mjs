@@ -1,9 +1,12 @@
 // Run against the staged web host. No game, Kickstart ROM or native asset pack is required.
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
-import { whdInstall, zip } from './amiga-fixtures.mjs';
+import { blankCd, hardDisk, whdInstall, zip } from './amiga-fixtures.mjs';
 
 const base = process.env.BASE ?? 'http://127.0.0.1:5080/amiga';
 const executablePath = process.env.CHROME ?? ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
@@ -44,7 +47,19 @@ async function centerPixel(page) {
 }
 
 const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
+const mount = process.env.AMIGA_TEST_LIBRARY;
+const folder = mkdtempSync(join(mount ?? tmpdir(), 'amiga-browser-'));
 try {
+  const images = new Map([
+    ['A500/Color.ADZ', gzipSync(bootDisk())],
+    ['A1200/Drive.hdz', gzipSync(hardDisk())],
+    ['CD32/Blank.ChD', blankCd()],
+  ]);
+  for (const [name, bytes] of images) {
+    mkdirSync(join(folder, name.split('/')[0]), { recursive: true });
+    writeFileSync(join(folder, name), bytes);
+  }
+  writeFileSync(join(folder, 'Ignore.rom'), 'not a game');
   const page = await browser.newPage({ viewport: { width: 960, height: 660 } });
   async function expectPixel(expected, label, timeout = 45000) {
     const deadline = Date.now() + timeout;
@@ -55,7 +70,7 @@ try {
     } while (pixel.join() !== expected.join() && Date.now() < deadline);
     assert.deepEqual(pixel, expected, label);
   }
-  const errors = [];
+  const errors = [], downloads = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route(/^https?:/, async route => {
     const request = route.request();
@@ -63,22 +78,68 @@ try {
       errors.push(`${request.method()} ${request.url()}`);
       return route.abort();
     }
+    if (request.url().startsWith(`${base}/emulator/library/`)) downloads.push(request.url());
     await route.continue();
   });
   await page.goto(`${base}/`);
   await page.click('a[href="emulator/"]');
+  assert.equal(await page.evaluate(() => window.crossOriginIsolated), true);
+  async function chooseImage(query, local = false) {
+    await page.click('#browse summary');
+    if (local) await page.setInputFiles('#folder', folder);
+    await page.waitForSelector('#games:visible');
+    await page.fill('#search', '');
+    assert.equal(await page.locator('#games option').count(), images.size);
+    await page.fill('#search', query);
+    assert.equal(await page.locator('#games option').count(), 1);
+    await page.selectOption('#games', { index: 0 });
+    await page.click('#openGame');
+    await page.waitForSelector('#browse:not([open])');
+    await page.waitForSelector('#play:enabled');
+  }
+  if (mount) {
+    await chooseImage('a500/');
+    assert.equal(await page.inputValue('#model'), 'A500');
+    assert.match(await page.textContent('#status'), /Color\.ADZ.*Floppy ready/);
+    await chooseImage('hdz');
+    assert.equal(await page.inputValue('#model'), 'A1200');
+    assert.match(await page.textContent('#status'), /Drive\.hdz.*Hard drive ready/);
+    await chooseImage('chd');
+    assert.equal(await page.inputValue('#model'), 'CD32');
+    assert.equal(await page.inputValue('#joyport'), 'joystick');
+    assert.equal(await page.isDisabled('#model'), true);
+    assert.equal(await page.locator('#cdFirmware').evaluate(e => e.hidden), false);
+    assert.equal(downloads.length, 3);
+    assert.equal(new Set(downloads).size, 3);
+    await page.click('#play');
+    await page.waitForSelector('#reset:enabled');
+    await page.waitForFunction(() => {
+      const emulator = window.frames[0].EJS_emulator;
+      return emulator.fileName.endsWith('.chd') && emulator.gameManager.functions.getFrameNum() > 40;
+    });
+    await page.click('#back');
+    await page.waitForSelector('#media:visible');
+    console.log('Mounted ADZ/HDZ selection and CD32 CHD startup passed with AROS.');
+  }
   for (const [name, buffer, expected] of [
     ['Color.adf', bootDisk(), [34, 187, 221, 255]],
-    ['Disks.zip', zip(['Disk 2.adf', Buffer.alloc(901120)], ['Disk 1.adf', bootDisk()]), [34, 187, 221, 255]],
+    ['Disks.zip', zip(['Disk 2.adf', Buffer.alloc(901120)], ['Disk 1.adz', images.get('A500/Color.ADZ')]), [34, 187, 221, 255]],
     ['Signal.zip', whdInstall(), [221, 51, 34, 255]],
+    ['Drive.zip', zip(['Game/Drive.HDF', hardDisk()]), [255, 221, 34, 255]],
+    ['Drive.hdz', null, [255, 221, 34, 255]],
   ]) {
-    await page.setInputFiles('#media', { name, mimeType: 'application/octet-stream', buffer });
+    if (name === 'Drive.hdz') {
+      await chooseImage('hdz', true);
+      assert.match(await page.textContent('#scanStatus'), /A1200\/Drive\.hdz$/);
+    } else {
+      await page.setInputFiles('#media', { name, mimeType: 'application/octet-stream', buffer });
+    }
     await page.click('#play');
     for (const attempt of ['initial boot', 'reset']) {
       if (attempt === 'reset') await page.click('#reset');
       await page.waitForSelector('#reset:enabled');
       await expectPixel(expected, `${name}: unexpected display after ${attempt}`);
-      if (attempt === 'initial boot' && name !== 'Signal.zip') {
+      if (attempt === 'initial boot' && (name === 'Color.adf' || name === 'Disks.zip')) {
         const machine = page.frames().find(f => f.parentFrame());
         if (name === 'Color.adf') {
           await page.setInputFiles('#extra', { name: 'Bad.adf', mimeType: 'application/octet-stream', buffer: Buffer.alloc(128) });
@@ -101,8 +162,11 @@ try {
     await page.click('#back');
     await page.waitForSelector('#media:visible');
   }
+  for (const [name, bytes] of images) assert.deepEqual(readFileSync(join(folder, name)), bytes);
+  assert.equal(downloads.length, mount ? 3 : 0);
   assert.deepEqual(errors, []);
-  console.log('Local ADF, DF0 insertion, ZIP disk sets, WHDLoad and reset passed with AROS.');
+  console.log('Floppies, DF0 insertion, WHDLoad, zipped HDF, HDZ and reset passed with AROS.');
 } finally {
   await browser.close();
+  rmSync(folder, { recursive: true });
 }

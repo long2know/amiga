@@ -4,7 +4,7 @@ The library offers three independent ways to play:
 
 - **[Colonization](docs/PORTING.md)** — an unofficial C# port of the Amiga AGA release of *Sid Meier's Colonization*.
 - **[Populous](#populous-net)** — a C# game engine with desktop and browser players.
-- **[Amiga emulator](#amiga-emulator)** — run your own ADF disk or installed WHDLoad ZIP locally in the browser.
+- **[Amiga emulator](#amiga-emulator)** — play floppy, hard drive, CD32 and WHDLoad images in the browser.
 
 The two native ports use .NET 11 on the desktop or server, not the emulator. The optional
 emulator uses WebAssembly and does not need either game's asset pack.
@@ -91,18 +91,59 @@ Load it with `docker load -i artifacts/container/amiga-latest.tar`. Do not redis
 
 ## Amiga emulator
 
-Open **Amiga emulator** in the library. Select one or more `.adf` files, a ZIP of
-floppies, or a ZIP of an **installed** WHDLoad game (the `.slave` and its data,
-not just an installer). Choose a machine and controls, then press **Play**. This player
-reads local files; it doesn't upload them or put them in `/app/data`.
+Open **Amiga emulator** in the library. Choose files directly, or open **Browse games
+or scan a folder** to search a local collection. Scanning is recursive and case-insensitive.
+Local files are never uploaded. Choose a machine and controls, then press **Play**.
 
-**Changing disks:** select up to 20 ADFs together or open a ZIP of disks. The
+| Media | Accepted input |
+| --- | --- |
+| Amiga floppies | `.adf`, gzip `.adz`, or a ZIP of these disks |
+| Amiga hard drive | A bootable `.hdf` or gzip `.hdz`, directly or inside one ZIP |
+| Amiga CD32 | Single-file CD-ROM `.chd` v5 (recommended) or data-only `.iso` |
+| WHDLoad | ZIP of an **installed** game with its `.slave` and data, not just the installer |
+
+ADZ and HDZ are gzip streams, not renamed ZIPs. Extract the original disk image first.
+For CD32, use the CUE sheet with all tracks present, not just the first BIN file:
+
+```sh
+gzip -c Game.adf > Game.adz
+gzip -c Game.hdf > Game.hdz
+chdman createcd -i Game.cue -o Game.chd -c cdlz,cdzl,cdfl
+```
+
+CHD preserves CD audio tracks; ISO does not. CD images select CD32 and joystick mode.
+For commercial discs use **Firmware** to select your own 1 MiB combined CD32 ROM or
+both `kick40060.CD32` and `kick40060.CD32.ext` (512 KiB each). AROS is not a full
+replacement for those ROMs. Selecting a hardfile mounts it as DH0, not a WHDLoad
+archive. It must contain a bootable Amiga installation. Hard drives and CDs require
+HTTPS or localhost with the [emulator isolation headers](docs/WEB.md).
+
+**Changing disks:** select up to 20 ADFs or ADZs together or open a ZIP of disks. The
 launcher orders them by filename and lets you choose the boot disk. When the game
 asks for another disk, press **Esc** to release the mouse, then choose the disk
 in the **DF0:** dropdown above the screen. If you started with just one disk,
-choose **Insert ADF…** to add another without rebooting. Click the screen to
+choose **Insert disk…** to add another without rebooting. Click the screen to
 resume input. **Reset** boots the first disk again and loses unsaved progress.
 WHDLoad installs use a virtual hard drive instead of this floppy selector.
+
+**Optional mounted media:** for a private deployment, set `AMIGA_ROM_DIRECTORY`
+to a dedicated read-only directory. Example additions to the `amiga` service:
+
+```yaml
+environment:
+  BASE_URL: /amiga
+  AMIGA_ROM_DIRECTORY: /app/roms
+volumes:
+  - ${DOCKER_DATA}/games/amiga:/app/data
+  - /mnt/emu/Emulation/roms/amiga:/app/roms/amiga:ro
+  - /mnt/emu/Emulation/roms/cd32:/app/roms/cd32:ro
+```
+
+Use the actual directory names on your host. Only mount the collections you want to
+share: **anyone who can reach this service can download indexed images**. Leave the
+setting unset for a local-file-only player. The scanner lists names without extracting
+files. Use **Rescan mounted library** after adding games. `A500`, `A600` and `A1200`
+folder names suggest a machine; you can change it before booting.
 
 The image includes the pinned EmulatorJS/PUAE browser runtime and its open AROS firmware.
 Some titles require a specific machine or a compatible Kickstart ROM you provide. No

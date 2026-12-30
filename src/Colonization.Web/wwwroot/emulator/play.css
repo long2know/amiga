@@ -15,8 +15,13 @@ input::file-selector-button, select { cursor: pointer; }
 .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; }
 #formats, .options + p, details p { color: #bacbdb; font-size: .95rem; margin: .5rem 0 1rem; }
 summary { cursor: pointer; color: #ffd878; }
+#browse { margin-top: .65rem; }
+#browse label { margin-top: .55rem; font-size: .9rem; }
+#browse button { font-size: 1rem; margin: .45rem 0; padding: .5rem .75rem; }
+#scanStatus { margin: .35rem 0; font-size: .9rem; overflow-wrap: anywhere; }
+#games option { padding: .25rem; }
 #firmware { overflow-wrap: anywhere; }
-output { color: #ffd878; margin-top: 1rem; }
+output { color: #ffd878; margin-top: 1rem; overflow-wrap: anywhere; }
 #play { color: #101820; background: #ffd878; width: 100%; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 #clear, #reset, #insert { font-size: 1rem; padding: .45rem .75rem; margin: 0; }

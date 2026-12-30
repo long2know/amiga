@@ -1,9 +1,67 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { gzipSync } from 'node:zlib';
+import { formatLabel, machineHint } from '../../src/Colonization.Web/wwwroot/emulator/library.js';
 import { prepareMedia, maxDisks, kickstartName } from '../../src/Colonization.Web/wwwroot/emulator/media.js';
-import { zip, whdInstall } from './amiga-fixtures.mjs';
+import { blankCd, zip, whdInstall } from './amiga-fixtures.mjs';
 
 const detectMedia = async file => (await prepareMedia([file])).type;
+
+test('indexes compressed Amiga disks and CD32 images without showing firmware or native packs', () => {
+  assert.equal(formatLabel('Amiga/Level 2.ADZ'), 'Floppy');
+  assert.equal(formatLabel('A1200/Boot.hDz'), 'Hard drive');
+  assert.equal(formatLabel('CD32/Game.chd'), 'CD32');
+  assert.equal(formatLabel('games/colonization-amiga.zip'), null);
+  assert.equal(formatLabel('kick40060.CD32'), null);
+  assert.equal(formatLabel('Game.chd.txt'), null);
+  assert.equal(formatLabel('CD32/.hidden/game.chd'), null);
+  assert.equal(machineHint('amiga/Amiga 500/Games/Level 1.ADZ'), 'A500');
+  assert.equal(machineHint('a1200/Game.hdz'), 'A1200');
+  assert.equal(machineHint('Amiga/Game.adz'), undefined);
+});
+
+test('decodes an HDF or HDZ directly or nested in a ZIP without a WHDLoad slave', async () => {
+  const hdf = Buffer.alloc(128 * 1024);
+  hdf.write('DOS\x01');
+  for (const [name, data] of [['Game.HDF', hdf], ['Game.HDZ', gzipSync(hdf)]]) {
+    for (const file of [new File([data], name), new File([zip('README', [`Disk/${name}`, data])], 'Game.zip')]) {
+      const image = await prepareMedia([file]);
+      assert.equal(image.type, 'hdf');
+      assert.equal(image.disks.length, 0);
+      assert.deepEqual(Buffer.from(await image.file.arrayBuffer()), hdf);
+    }
+  }
+  await assert.rejects(detectMedia(new File(['incomplete'], 'Boot.hdf')), /sector/);
+  await assert.rejects(detectMedia(new File([hdf], 'Boot.hdz')), /gzip/);
+  await assert.rejects(detectMedia(new File([zip('a.hdf', 'b.hdf')], 'Game.zip')), /one bootable/);
+});
+
+test('mixes compressed ADZ and ADF floppies and rejects damaged gzip', async () => {
+  const disk = Buffer.alloc(880 * 1024, 3);
+  const compressed = gzipSync(disk);
+  const result = await prepareMedia([new File([compressed], 'Disk 2.adz'), new File([disk], 'Disk 1.adf')]);
+  assert.deepEqual(result.disks.map(f => f.name), ['Disk 1.adf', 'Disk 2.adf']);
+  assert.deepEqual(Buffer.from(await result.disks[1].arrayBuffer()), disk);
+  compressed[compressed.length - 8] ^= 1;
+  await assert.rejects(detectMedia(new File([compressed], 'Bad.adz')));
+});
+
+test('distinguishes CD-ROM CHDs from hard drives and accepts split or combined CD32 firmware', async () => {
+  const cd = blankCd();
+  assert.equal(await detectMedia(new File([cd], 'Disc.CHD')), 'chd');
+  await assert.rejects(detectMedia(new File([cd.subarray(0, 124)], 'Truncated.chd')), /CD-ROM/);
+  cd.writeUInt32BE(512, 60);
+  await assert.rejects(detectMedia(new File([cd], 'Other.chd')), /CD-ROM/);
+  const iso = Buffer.alloc(32 * 2048);
+  iso.write('CD001', 16 * 2048 + 1);
+  assert.equal(await detectMedia(new File([iso], 'Disc.ISO')), 'iso');
+  await assert.rejects(detectMedia(new File([iso.subarray(1)], 'Other.iso')), /ISO-9660/);
+  const ks = new File([Buffer.alloc(512 * 1024)], 'kick40060.CD32');
+  const extended = new File([ks], 'kick40060.CD32.ext');
+  assert.equal(kickstartName(new File([ks, extended], 'combined.rom'), 'CD32'), 'kick40060.CD32');
+  assert.equal(kickstartName(ks, 'CD32', extended), 'kick40060.CD32');
+  assert.throws(() => kickstartName(ks, 'CD32'), /extended ROM/);
+});
 
 test('accepts standard DD and HD ADF sizes without requiring an AmigaDOS boot block', async () => {
   for (const size of [880, 1760, 82 * 11])

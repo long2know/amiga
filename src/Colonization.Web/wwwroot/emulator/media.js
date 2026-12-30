@@ -1,4 +1,9 @@
-const maxZip = 128 * 1024 * 1024;
+const MiB = 1024 * 1024;
+const maxZip = 128 * MiB;
+const maxHardfile = 512 * MiB;
+const maxFloppy = 12 * MiB;
+const hardfileName = /\.(hdf|hdz)$/i;
+const floppyName = /\.(adf|adz)$/i;
 export const maxDisks = 20; // PUAE's DC_MAX_SIZE
 const invalidZip = () => { throw new Error('The ZIP is damaged or incomplete. Choose a valid disk or WHDLoad ZIP.'); };
 
@@ -31,7 +36,7 @@ async function checkAdf(file) {
   if (!bytes || end + bytes !== file.size) invalid();
 }
 
-// Keep WHDLoad archives intact. Only unpack ADFs when the ZIP is a floppy set.
+// WHDLoad archives stay intact. Disk images are decoded before reaching PUAE.
 function zipFiles(buffer) {
   const view = new DataView(buffer);
   const word = offset => view.getUint16(offset, true);
@@ -63,7 +68,7 @@ function zipFiles(buffer) {
     if (word(offset + 8) & 1 || ![0, 8].includes(word(offset + 10)))
       throw new Error('Use an unencrypted ZIP with standard Deflate or no compression.');
     total += size;
-    if (total > maxZip) throw new Error('Choose a ZIP that expands to at most 128 MiB.');
+    if (total > maxHardfile) throw new Error('Choose a ZIP that expands to at most 512 MiB.');
     const name = text.decode(new Uint8Array(buffer, offset + 46, length));
     if (name !== text.decode(new Uint8Array(buffer, local + 30, length))) invalidZip();
     const path = name.replaceAll('\\', '/').replace(/^(\.\/)+/, '');
@@ -75,6 +80,8 @@ function zipFiles(buffer) {
     offset = next;
   }
   if (offset !== end) invalidZip();
+  if (total > maxZip && (!files.some(e => hardfileName.test(e.path)) || files.some(e => /\.slave$/i.test(e.path))))
+    throw new Error('Choose a floppy or WHDLoad ZIP that expands to at most 128 MiB.');
   return files;
 }
 
@@ -87,7 +94,7 @@ function checkInstall(files) {
     else if (name.startsWith('install')) installers.add(dir);
     else if (!/^(read[ ._-]?me|manual|history)|\.(info|txt|doc|guide|islave|imager|nfo)$/.test(name)) payloads.push(path);
   }
-  if (!dirs.size) throw new Error('No WHDLoad .slave or ADF found. Choose an installed game or floppy disks.');
+  if (!dirs.size) throw new Error('No WHDLoad .slave, ADF/ADZ or HDF/HDZ found. Select CD32 CHD or ISO files directly.');
   // Installer packs can contain both a slave and helper programs, but no installed game data.
   for (const path of payloads) {
     let dir = '';
@@ -99,14 +106,11 @@ function checkInstall(files) {
   throw new Error('This looks like a WHDLoad installer or an incomplete install. Zip the installed folder with its game data.');
 }
 
-async function unzipDisk(buffer, entry) {
-  const { path, start, compressed, size, method, crc } = entry;
-  if (size > 12 * 1024 * 1024) throw new Error('The archived ADF is too large.');
-  const input = new Blob([new Uint8Array(buffer, start, compressed)]);
+async function expand(input, size, format) {
   let stream = input.stream();
-  if (method === 8) {
-    if (!globalThis.DecompressionStream) throw new Error('Extract the ADF files and select them together.');
-    stream = stream.pipeThrough(new DecompressionStream('deflate-raw'));
+  if (format) {
+    if (!globalThis.DecompressionStream) throw new Error('Decompress the disk image before selecting it in this browser.');
+    stream = stream.pipeThrough(new DecompressionStream(format));
   }
   const bytes = new Uint8Array(size);
   let pos = 0;
@@ -116,45 +120,107 @@ async function unzipDisk(buffer, entry) {
     if (done) break;
     if (pos + value.length > size) {
       await reader.cancel();
-      invalidZip();
+      throw new Error('The disk image exceeds its declared size.');
     }
     bytes.set(value, pos);
     pos += value.length;
   }
+  if (pos !== size) throw new Error('The disk image is incomplete.');
+  return bytes;
+}
+
+const crcTable = Uint32Array.from({ length: 256 }, (_, sum) => {
+  for (let i = 0; i < 8; i++) sum = (sum >>> 1) ^ ((sum & 1) ? 0xedb88320 : 0);
+  return sum;
+});
+
+async function unzipDisk(file, entry) {
+  const { path, start, compressed, size, method, crc } = entry;
+  if (floppyName.test(path) && size > maxFloppy) throw new Error('The archived floppy is too large.');
+  const bytes = await expand(file.slice(start, start + compressed), size, method === 8 ? 'deflate-raw' : null);
   let sum = -1;
-  for (const byte of bytes) {
-    sum ^= byte;
-    for (let i = 0; i < 8; i++) sum = (sum >>> 1) ^ ((sum & 1) ? 0xedb88320 : 0);
-  }
-  if (pos !== size || (~sum >>> 0) !== crc) invalidZip();
+  for (let i = 0; i < bytes.length; i++) sum = (sum >>> 8) ^ crcTable[(sum ^ bytes[i]) & 255];
+  if ((~sum >>> 0) !== crc) invalidZip();
   return new File([bytes], path);
+}
+
+async function unpackGzip(file) {
+  if (!/\.(hdz|adz)$/i.test(file.name)) return file;
+  const hard = hardfileName.test(file.name);
+  const limit = hard ? maxHardfile : maxFloppy;
+  const header = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+  if (file.size < 18 || header[0] !== 0x1f || header[1] !== 0x8b || header[2] !== 8)
+    throw new Error('HDZ and ADZ must contain a gzip-compressed disk image.');
+  const size = new DataView(await file.slice(-4).arrayBuffer()).getUint32(0, true);
+  if (!size || size > limit) throw new Error(`Choose a disk image that expands to at most ${limit / MiB} MiB.`);
+  const bytes = await expand(file, size, 'gzip');
+  return new File([bytes], file.name.slice(0, -4) + (hard ? '.hdf' : '.adf'));
+}
+
+async function hardfile(file) {
+  file = await unpackGzip(file);
+  if (file.size > maxHardfile) throw new Error('Choose a hard drive image no larger than 512 MiB.');
+  if (file.size < 1024 || file.size % 512) throw new Error('Expected an HDF with complete 512-byte sectors.');
+  return { type: 'hdf', file, disks: [] };
+}
+
+async function cdImage(file) {
+  const type = file.name.slice(-3).toLowerCase();
+  if (type === 'chd') {
+    const header = new DataView(await file.slice(0, 124).arrayBuffer());
+    // CD-ROM CHDs have 2448-byte frames and both a hunk map and track metadata.
+    const inFile = offset => offset >= 124n && offset < BigInt(file.size);
+    if (header.byteLength < 124 || new TextDecoder().decode(new Uint8Array(header.buffer, 0, 8)) !== 'MComprHD' ||
+        header.getUint32(8) !== 124 || header.getUint32(12) !== 5 || header.getUint32(60) !== 2448 ||
+        !inFile(header.getBigUint64(40)) || !inFile(header.getBigUint64(48)))
+      throw new Error('Expected a CD-ROM CHD v5 image. Create it from the CUE sheet with chdman createcd.');
+  } else {
+    const magic = new TextDecoder().decode(await file.slice(32769, 32774).arrayBuffer());
+    if (magic !== 'CD001' || file.size % 2048) throw new Error('Expected an ISO-9660 data CD image.');
+  }
+  return { type, file, disks: [] };
 }
 
 export async function prepareMedia(selection) {
   let disks = Array.from(selection);
+  if (disks.length === 1 && hardfileName.test(disks[0].name)) return hardfile(disks[0]);
+  if (disks.length === 1 && /\.(iso|chd)$/i.test(disks[0].name)) return cdImage(disks[0]);
   if (disks.length === 1 && /\.zip$/i.test(disks[0].name)) {
     const [file] = disks;
     if (file.size > maxZip) throw new Error('Choose a ZIP no larger than 128 MiB.');
-    const buffer = await file.arrayBuffer();
-    const entries = zipFiles(buffer);
-    const adfs = entries.filter(e => /\.adf$/i.test(e.path));
-    if (!adfs.length || entries.some(e => /\.slave$/i.test(e.path))) {
+    const entries = zipFiles(await file.arrayBuffer());
+    const adfs = entries.filter(e => floppyName.test(e.path));
+    const hdfs = entries.filter(e => hardfileName.test(e.path));
+    if (entries.some(e => /\.slave$/i.test(e.path)) || (!adfs.length && !hdfs.length)) {
       checkInstall(entries.map(e => e.path.toLowerCase()));
       return { type: 'zip', file, disks: [] };
     }
+    if (hdfs.length) {
+      if (hdfs.length !== 1 || adfs.length) throw new Error('Extract the ZIP and select one bootable HDF or HDZ.');
+      return hardfile(await unzipDisk(file, hdfs[0]));
+    }
     if (adfs.length > maxDisks) throw new Error(`Choose up to ${maxDisks} floppy disks.`);
     disks = [];
-    for (const entry of adfs) disks.push(await unzipDisk(buffer, entry));
+    for (const entry of adfs) disks.push(await unzipDisk(file, entry));
   }
-  if (!disks.length || disks.some(file => !/\.adf$/i.test(file.name)))
-    throw new Error('Choose ADF disks together, or one ZIP of ADFs or a WHDLoad game.');
+  if (!disks.length || disks.some(file => !floppyName.test(file.name)))
+    throw new Error('Choose ADF/ADZ disks together, one HDF/HDZ, one CD32 CHD/ISO, or one disk or WHDLoad ZIP.');
   if (disks.length > maxDisks) throw new Error(`Choose up to ${maxDisks} floppy disks.`);
-  for (const disk of disks) await checkAdf(disk);
+  for (let i = 0; i < disks.length; i++) {
+    disks[i] = await unpackGzip(disks[i]);
+    await checkAdf(disks[i]);
+  }
   disks.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }));
   return { type: 'adf', file: disks[0], disks };
 }
 
-export function kickstartName(file, model) {
+export function kickstartName(file, model, extended) {
+  if (model === 'CD32') {
+    if (!file && !extended) return 'aros';
+    if (file?.size === MiB && !extended) return 'kick40060.CD32';
+    if (file?.size === 512 * 1024 && extended?.size === 512 * 1024) return 'kick40060.CD32';
+    throw new Error('CD32 needs a combined 1 MiB ROM or both 512 KiB Kickstart and extended ROMs.');
+  }
   if (!file) return 'aros';
   const size = model === 'A500' ? 256 : 512;
   if (file.size !== size * 1024 || !new RegExp(`\\.(rom|bin|${model})$`, 'i').test(file.name))

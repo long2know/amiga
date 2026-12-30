@@ -20,6 +20,11 @@ AROS = "https://raw.githubusercontent.com/aros-development-team/AROS/a23e5989468
 AMIGA = rb"""    async mountAmiga(data) {
         const manager = this.gameManager;
         const name = this.getBaseFileName(true);
+        if (/\.(hdf|iso|chd)$/i.test(name)) {
+            this.fileName = name;
+            manager.FS.writeFile("/" + name, data, { canOwn: true });
+            return;
+        }
         // Blob URLs and download endpoints may lack the extension PUAE needs.
         if (!/\.zip$/i.test(name) && this.compression.isCompressed(data) !== "zip") {
             // The floppy build predates EmulatorJS's setupCoreSettingFile callback.
@@ -94,6 +99,19 @@ def bundle(app):
     scripts = ("emulator", "nipplejs", "shaders", "storage", "gamepad", "GameManager", "socket.io.min", "compression")
     source = b"\n;\n".join(app.extractfile(f"package/data/src/{s}.js").read() for s in scripts)
 
+    # PUAE's hardfile and CD workers return void, not the integer assumed by
+    # Emscripten's dynCall_ii. Calling the typed table entry handles both ABIs.
+    hook = b"    initGameCore(js, wasm, thread) {"
+    start = source.index(hook) + len(hook)
+    source = source[:start] + b"""
+        if (this.config.threads && this.getCore() === "puae") {
+            const entry = "var result=(a1=>dynCall_ii(ptr,a1))(arg);";
+            const glue = typeof js === "string" ? js : new TextDecoder().decode(js);
+            if (!glue.includes(entry)) return this.startGameError("Unexpected PUAE worker version");
+            js = glue.replace(entry, "var result=wasmTable.get(ptr)(arg)??0;");
+        }
+""" + source[start:]
+
     # The hidden disk menu otherwise tries to select a playlist entry before
     # EmulatorJS has initialized its settings. Our DF0 control owns disk swaps.
     source = source.replace(b"if (this.gameManager.getDiskCount() > 1) {",
@@ -136,7 +154,10 @@ def main():
         ("4.2.1", "floppy/", "c0880daba4745487f35c9652b6c43ac4a302d12ce822f3cc6b9ea9c02881afb1"),
     ):
         with package("core-puae", version, digest) as core:
-            for name in ("puae-wasm.data", "puae-legacy-wasm.data", "reports/puae.json"):
+            names = ["puae-wasm.data", "puae-legacy-wasm.data", "reports/puae.json"]
+            if version == VERSION:
+                names += ["puae-thread-wasm.data", "puae-thread-legacy-wasm.data"]
+            for name in names:
                 files[folder + name] = core.extractfile("package/" + name).read()
 
     # Upstream ships its helper ZIP as an xxd -i array (retrodep/WHDLoad_cmaker.sh).

@@ -1,10 +1,14 @@
 import { prepareMedia, maxDisks, kickstartName } from './media.js';
+import { setupLibrary } from './library.js';
 
 const $ = selector => document.querySelector(selector);
 const media = $('#media'), kickstart = $('#kickstart'), model = $('#model');
+const extended = $('#extended');
 const play = $('#play'), status = $('#status'), reset = $('#reset');
 const bootDisk = $('#bootDisk'), disk = $('#disk'), insert = $('#insert'), extra = $('#extra');
 let selection, firmware, message = '', drive, noticeTimer;
+let currentSelection = 0;
+const requiresThreads = type => ['hdf', 'chd', 'iso'].includes(type);
 
 function fillDisks(select, disks, index = 0) {
   select.replaceChildren(...disks.map((file, i) => new Option(`${i + 1}. ${file.name}`, String(i))));
@@ -20,10 +24,13 @@ function notice(text) {
 function update() {
   play.disabled = true;
   const rom = kickstart.files[0];
-  $('#clear').hidden = !rom;
+  $('#cdFirmware').hidden = model.value !== 'CD32';
+  $('#clear').hidden = !rom && !extended.files[0];
   $('#firmware').textContent = rom ? rom.name : 'Built-in AROS';
   try {
-    firmware = kickstartName(rom, model.value);
+    if (selection && requiresThreads(selection.type) && (!window.crossOriginIsolated || !window.SharedArrayBuffer))
+      throw new Error('Hard drives and CDs require HTTPS or localhost. The proxy must preserve the emulator’s COOP and COEP headers.');
+    firmware = kickstartName(rom, model.value, extended.files[0]);
     status.textContent = message;
     play.disabled = !selection;
   } catch (error) {
@@ -31,31 +38,54 @@ function update() {
   }
 }
 
-media.onchange = async () => {
-  const file = media.files[0];
+async function selectMedia(files, machine) {
+  const ticket = ++currentSelection;
+  const file = files[0];
   selection = undefined;
+  model.disabled = false;
   $('#bootChoice').hidden = true;
   message = file ? 'Checking media…' : '';
   update();
   if (!file) return;
   try {
-    const result = await prepareMedia(media.files);
-    if (file !== media.files[0]) return;
+    const result = await prepareMedia(files);
+    if (ticket !== currentSelection) return;
     selection = result;
+    selection.label = file.name;
+    const cd = result.type === 'iso' || result.type === 'chd';
+    if (cd) {
+      model.value = 'CD32';
+      $('#joyport').value = 'joystick';
+    } else {
+      if (model.value === 'CD32') {
+        model.value = 'A1200';
+        $('#joyport').value = 'mouse';
+      }
+      if (machine) model.value = machine;
+    }
+    model.disabled = cd;
     fillDisks(bootDisk, result.disks);
     $('#bootChoice').hidden = result.disks.length < 2;
-    message = result.type === 'zip' ? 'WHDLoad ZIP ready.' :
-      result.disks.length === 1 ? 'ADF ready. Use Insert ADF to add another disk during play.' :
-        `${result.disks.length} disks ready. Press Esc to release the mouse, then select the requested disk in DF0.`;
+    message = file.name + ' — ' + (cd ? `CD32 ${result.type.toUpperCase()} ready. For retail titles, select CD32 ROMs under Firmware.` :
+      result.type === 'hdf' ? 'Hard drive ready on DH0. The image must be bootable.' :
+      result.type === 'zip' ? 'WHDLoad ZIP ready.' :
+      result.disks.length === 1 ? 'Floppy ready. Use Insert disk to add another during play.' :
+        `${result.disks.length} disks ready. Press Esc to release the mouse, then select the requested disk in DF0.`);
   } catch (error) {
-    if (file !== media.files[0]) return;
+    if (ticket !== currentSelection) return;
     message = error.message;
   }
   update();
-};
-model.onchange = kickstart.onchange = update;
+}
+media.onchange = () => selectMedia(media.files);
+setupLibrary((files, machine) => {
+  media.value = '';
+  selectMedia(files, machine);
+});
+model.onchange = kickstart.onchange = extended.onchange = update;
 $('#clear').onclick = () => {
   kickstart.value = '';
+  extended.value = '';
   update();
 };
 
@@ -65,7 +95,7 @@ play.onclick = () => {
   $('main').hidden = true;
   const { disks } = selection;
   if (bootDisk.selectedIndex > 0) disks.unshift(...disks.splice(bootDisk.selectedIndex, 1));
-  $('#name').textContent = /\.zip$/i.test(media.files[0].name) ? media.files[0].name : model.value;
+  $('#name').textContent = !disks.length || /\.zip$/i.test(selection.label) ? selection.label : model.value;
   $('#drive').hidden = !disks.length;
   $('#session').hidden = false;
   startMachine();
@@ -100,13 +130,13 @@ extra.onchange = async () => {
   insert.disabled = true;
   try {
     const { disks } = selection;
-    if (!/\.adf$/i.test(file.name)) throw new Error('Select a single ADF disk image.');
-    await prepareMedia([file]);
-    const bytes = await file.arrayBuffer();
+    if (!/\.(adf|adz)$/i.test(file.name)) throw new Error('Select a single ADF or ADZ disk image.');
+    const image = await prepareMedia([file]);
+    const bytes = await image.file.arrayBuffer();
     if (session !== drive) return;
     if (disks.length >= session.manager.getDiskCount()) throw new Error('The disk list is full.');
     session.manager.writeFile(slot(disks.length), new session.frame.contentWindow.Uint8Array(bytes));
-    disks.push(file);
+    disks.push(image.file);
     fillDisks(disk, disks, session.manager.getCurrentDisk());
     disk.disabled = false;
     changeDisk(disks.length - 1);
@@ -139,6 +169,8 @@ function boot(frame) {
   const { file, disks } = selection;
   const external = {};
   if (firmware !== 'aros') external[`/${firmware}`] = new machine.File([kickstart.files[0]], firmware);
+  if (model.value === 'CD32' && extended.files[0])
+    external['/kick40060.CD32.ext'] = new machine.Blob([extended.files[0]]);
   // PUAE reads its playlist once. Reserve empty virtual paths so later inserts
   // do not require rebooting, overwriting an existing disk or editing the source.
   const paths = [];
@@ -188,14 +220,15 @@ function boot(frame) {
   machine.addEventListener('unhandledrejection', onError);
 
   Object.assign(machine, {
-    EJS_player: '#display', EJS_core: 'puae', EJS_threads: false, EJS_startOnLoaded: true,
+    EJS_player: '#display', EJS_core: 'puae', EJS_threads: requiresThreads(selection.type), EJS_startOnLoaded: true,
     EJS_paths: corePaths,
     EJS_disableDatabases: true, EJS_disableAutoLang: false, EJS_disableLocalStorage: true,
     EJS_Buttons: { exitEmulation: false, restart: false, diskButton: false },
-    EJS_gameUrl: url, EJS_gameName: `${base || 'media'}.${disks.length ? 'm3u' : 'zip'}`,
+    EJS_gameUrl: url, EJS_gameName: `${base || 'media'}.${disks.length ? 'm3u' : selection.type}`,
     EJS_externalFiles: external,
     EJS_defaultOptions: {
-      puae_model: model.value, puae_kickstart: firmware, puae_use_whdload: 'files',
+      puae_model: model.value, puae_kickstart: firmware === 'kick40060.CD32' ? 'auto' : firmware,
+      puae_use_whdload: selection.type === 'zip' ? 'files' : 'disabled',
       puae_floppy_multidrive: 'disabled', puae_floppy_speed: '800', puae_floppy_sound: '0', puae_autoloadfastforward: 'enabled',
       puae_joyport: joyport, keyboardInput: joyport === 'mouse' ? 'enabled' : 'disabled',
     },

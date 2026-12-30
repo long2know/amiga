@@ -25,10 +25,11 @@ jobs:
           node-version: 22
       - run: npm test
         working-directory: tests/web-e2e
-      - name: Verify ADF boot, DF0 disk changes and WHDLoad without game data
+      - name: Verify the media scanner, floppy swaps, WHDLoad, hard drives and CD32 without game data
         run: |
           npm ci --prefix tests/web-e2e --ignore-scripts
-          BASE_URL=/amiga dotnet run --no-build -c Release --project src/Colonization.Web --no-launch-profile --urls http://127.0.0.1:5080 &
+          export AMIGA_TEST_LIBRARY="$(mktemp -d)"
+          BASE_URL=/amiga AMIGA_ROM_DIRECTORY="$AMIGA_TEST_LIBRARY" dotnet run --no-build -c Release --project src/Colonization.Web --no-launch-profile --urls http://127.0.0.1:5080 &
           host=$!
           trap 'kill "$host" 2>/dev/null || true' EXIT
           curl -fsS --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:5080/amiga/healthz

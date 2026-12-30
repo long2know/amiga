@@ -47,11 +47,26 @@ with Populous at `/colonization/populous/`. With no prefix, Populous is at `/pop
 If only Populous or the browser emulator is installed, startup shows the library even with
 a legacy or empty prefix. Do not put game files in the web root.
 
-**Browser emulator.** `/amiga/emulator/` runs independently of both native engines. Local
-disk images and ROMs stay in the browser. The browser downloads EmulatorJS and the PUAE
+**Browser emulator.** `/amiga/emulator/` runs independently of both native engines. Files
+selected locally stay in the browser. The browser downloads EmulatorJS and the PUAE
 WebAssembly core from the same host, not a third-party game service. The image workflow
 stages these files with `python3 tools/amiga_runtime.py`; run that once before starting
 a local development server or publishing a container. See [media and controls](../README.md#amiga-emulator).
+
+The emulator page sends `Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp`. Preserve both headers through the proxy.
+PUAE uses the threaded WebAssembly core for HDF/HDZ and CD32 I/O, requiring
+`SharedArrayBuffer` in a secure context. Floppies and installed WHDLoad ZIPs still use
+the single-threaded cores. ZIP input is limited to 128 MiB; hardfiles can expand to
+512 MiB. CD images are opened directly, not through ZIP.
+
+`AMIGA_ROM_DIRECTORY` is optional and **separate from the native game asset mount**.
+When set to an absolute path, opening the emulator's library lists supported images
+under that path and its subfolders. The server skips hidden files, symbolic links,
+firmware extensions and native asset pack filenames. It streams a selected file by
+opaque ID, returning 409 on a changed size or timestamp until the next scan. The
+server never extracts or writes to that folder. The service has no built-in login;
+protect the whole deployment or leave this option unset on a public site.
 
 **HTTPS.** AudioWorklet and service workers need a secure context: either `localhost` or HTTPS.
 - Over plain HTTP on a LAN, the client falls back to a `ScriptProcessorNode`. Audio still works, but the app is not installable as a PWA.

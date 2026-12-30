@@ -89,10 +89,21 @@ app.UseStaticFiles(new StaticFileOptions
     // Only the client in wwwroot is served; revalidate so updates reach installed (PWA) clients.
     FileProvider = app.Environment.WebRootFileProvider,
     ContentTypeProvider = ClientContentTypes.Provider,
-    OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "no-cache",
+    OnPrepareResponse = c =>
+    {
+        var headers = c.Context.Response.Headers;
+        headers.CacheControl = "no-cache";
+        if (c.Context.Request.Path.StartsWithSegments("/emulator"))
+        {
+            // Only the browser emulator needs SharedArrayBuffer for hard drive and CD workers.
+            headers["Cross-Origin-Opener-Policy"] = "same-origin";
+            headers["Cross-Origin-Embedder-Policy"] = "require-corp";
+        }
+    },
 });
 
 app.UseRouting();
+EmulatorLibrary.Map(app);
 PopulousEndpoints.Map(app, settings, populous);
 app.Map("/ws", (HttpContext ctx, SessionManager sessions, WebHostSettings s, ILogger<SessionManager> l) =>
     GameSocketEndpoint.HandleAsync(ctx, sessions, s, l));

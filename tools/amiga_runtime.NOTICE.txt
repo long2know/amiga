@@ -2,11 +2,12 @@ Amiga emulator runtime — third-party notices
 
 The staging script tools/amiga_runtime.py uses the npm distributions
 @emulatorjs/emulatorjs 4.2.3 and @emulatorjs/core-puae 4.2.1 (floppies)
-and 4.2.3 (WHDLoad). It bundles
+and 4.2.3 (WHDLoad, hard drives and CD32). It bundles
 the frontend, disables the update check and core CDN fallback, and mounts
 WHDLoad ZIP installs through a generated PUAE configuration and delegates
-floppy selection to the host's DF0 playlist control. The WebAssembly
-core packages are unchanged.
+floppy selection to the host's DF0 playlist control. For hard drives and CDs
+the launcher adapts the JavaScript worker entry point to PUAE's void-returning
+callbacks. The WebAssembly binaries are unchanged.
 No games or proprietary Kickstart ROM images are supplied.
 
 EmulatorJS — GNU GPL version 3 (LICENSE.txt)

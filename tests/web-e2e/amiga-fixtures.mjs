@@ -55,3 +55,82 @@ export function whdInstall() {
   const slave = Buffer.concat([header, code, Buffer.from('000003f2', 'hex')]);
   return zip(['Signal/RedSignal.slave', slave], 'Signal/data/Signal.bin');
 }
+
+// CHD v5, one blank MODE1 track. The uncompressed map uses zeroes for sparse
+// hunks, so the browser can mount a real CD image without any game data.
+export function blankCd() {
+  const unit = 2448, hunk = unit * 8, frames = 320;
+  const metadata = 124 + 4 * (frames / 8);
+  const track = `TRACK:1 TYPE:MODE1 SUBTYPE:NONE FRAMES:${frames} PREGAP:0 PGTYPE:MODE1 PGSUB:NONE POSTGAP:0\0`;
+  const cd = Buffer.alloc(hunk);
+  cd.write('MComprHD');
+  cd.writeUInt32BE(124, 8);
+  cd.writeUInt32BE(5, 12);
+  cd.writeBigUInt64BE(BigInt(frames * unit), 32);
+  cd.writeBigUInt64BE(124n, 40);
+  cd.writeBigUInt64BE(BigInt(metadata), 48);
+  cd.writeUInt32BE(hunk, 56);
+  cd.writeUInt32BE(unit, 60);
+  cd.write('CHT2', metadata);
+  cd.writeUInt32BE(0x01000000 | track.length, metadata + 4);
+  cd.write(track, metadata + 16);
+  return cd;
+}
+
+// Minimal, single-partition Amiga FFS image. The startup script runs our
+// own HUNK_CODE program, which sets COLOR00 to yellow ($fd2) and loops.
+export function hardDisk() {
+  const disk = Buffer.alloc(1024 * 1024);
+  const root = 1024, bitmap = root + 1;
+  const block = n => disk.subarray(n * 512, (n + 1) * 512);
+  const put = (n, index, word) => block(n).writeUInt32BE(word >>> 0, index * 4);
+  function checksum(n, index) {
+    let sum = 0;
+    for (let i = 0; i < 512; i += 4) sum += block(n).readUInt32BE(i);
+    put(n, index, -sum);
+  }
+  function header(n, name, kind, parent) {
+    put(n, 0, 2);
+    if (parent) {
+      put(n, 1, n);
+      put(n, 125, parent);
+      let hash = name.length;
+      for (const char of name.toUpperCase()) hash = (hash * 13 + char.charCodeAt(0)) & 2047;
+      put(parent, 6 + hash % 72, n);
+    }
+    block(n)[432] = name.length;
+    block(n).write(name, 433);
+    put(n, 127, kind);
+  }
+  function file(n, name, parent, bytes) {
+    header(n, name, -3, parent);
+    put(n, 2, 1);
+    put(n, 4, n + 1);
+    put(n, 77, n + 1);
+    put(n, 81, bytes.length);
+    bytes.copy(block(n + 1));
+    checksum(n, 5);
+  }
+  disk.write('DOS\x01');
+  put(0, 2, root);
+  header(root, 'Signal', 1);
+  put(root, 3, 72);
+  put(root, 78, -1);
+  put(root, 79, bitmap);
+  header(50, 'S', 2, root);
+  file(51, 'startup-sequence', 50, Buffer.from('SYS:Signal\n'));
+  const program = Buffer.alloc(72);
+  [1011, 0, 1, 0, 0, 9, 1001, 9].forEach((word, i) => program.writeUInt32BE(word, i * 4));
+  program.write('33fc7fff00dff09a33fc03ff00dff09633fc000000dff10033fc0fd200dff18060f6', 32, 'hex');
+  program.writeUInt32BE(1010, 68);
+  file(53, 'Signal', root, program);
+  checksum(50, 5);
+  checksum(root, 5);
+  for (let n = 2; n < disk.length / 512; n++) {
+    if ((n >= 50 && n <= 54) || n === root || n === bitmap) continue;
+    const index = 1 + ((n - 2) >> 5);
+    put(bitmap, index, block(bitmap).readUInt32BE(index * 4) | (1 << ((n - 2) & 31)));
+  }
+  checksum(bitmap, 0);
+  return disk;
+}

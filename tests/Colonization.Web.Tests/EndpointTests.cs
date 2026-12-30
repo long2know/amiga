@@ -210,9 +210,63 @@ public sealed class EndpointTests : IClassFixture<EndpointTests.Host>
             Assert.Contains("href=\"emulator/\"", await http.GetStringAsync(prefix + "/"));
         using var response = await http.GetAsync(prefix + "/emulator?test=1");
         Assert.Equal(prefix + "/emulator/?test=1", response.RequestMessage!.RequestUri!.PathAndQuery);
+        Assert.Equal("same-origin", response.Headers.GetValues("Cross-Origin-Opener-Policy").Single());
+        Assert.Equal("require-corp", response.Headers.GetValues("Cross-Origin-Embedder-Policy").Single());
         Assert.Contains("Amiga emulator", await response.Content.ReadAsStringAsync());
+        Assert.False((await http.GetAsync(prefix + "/populous/")).Headers.Contains("Cross-Origin-Embedder-Policy"));
         Assert.Equal(HttpStatusCode.OK, (await http.GetAsync(prefix + "/emulator/play.js")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync(prefix + "/emulator/game.adf")).StatusCode);
+    }
+
+    [Fact]
+    public async Task MediaScannerIsOptInAndServesOnlyIndexedImages()
+    {
+        const string route = "/games/amiga/emulator/library";
+        using var unmounted = _host.WithWebHostBuilder(builder => builder
+            .UseSetting("BASE_URL", "/games/amiga").UseSetting("AMIGA_ROM_DIRECTORY", ""));
+        using var disabled = unmounted.CreateClient();
+        Assert.Equal(HttpStatusCode.NoContent, (await disabled.GetAsync(route)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await disabled.GetAsync(route + "/file.chd")).StatusCode);
+
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var amiga = root.CreateSubdirectory("amiga/A1200");
+            var cd32 = root.CreateSubdirectory("cd32");
+            string path = Path.Combine(amiga.FullName, "Game.HDZ");
+            File.WriteAllText(path, "compressed hardfile");
+            File.WriteAllText(Path.Combine(amiga.FullName, "Disk.adz"), "floppy");
+            File.WriteAllText(Path.Combine(cd32.FullName, "Music.ChD"), "cd");
+            File.WriteAllText(Path.Combine(root.FullName, "kick.rom"), "firmware");
+            File.WriteAllText(Path.Combine(root.FullName, "populous-amiga.zip"), "native");
+            if (!OperatingSystem.IsWindows())
+                File.CreateSymbolicLink(Path.Combine(cd32.FullName, "Link.chd"), path);
+
+            using var site = _host.WithWebHostBuilder(builder => builder
+                .UseSetting("BASE_URL", "/games/amiga").UseSetting("AMIGA_ROM_DIRECTORY", root.FullName));
+            using var http = site.CreateClient();
+            string listing = await http.GetStringAsync(route);
+            Assert.DoesNotContain(root.FullName, listing);
+            using var catalog = JsonDocument.Parse(listing);
+            var images = catalog.RootElement.EnumerateArray().ToDictionary(
+                game => game.GetProperty("name").GetString()!, game => game.GetProperty("id").GetString()!);
+            Assert.Equal(["amiga/A1200/Disk.adz", "amiga/A1200/Game.HDZ", "cd32/Music.ChD"], images.Keys.Order());
+            var url = route + "/" + images["amiga/A1200/Game.HDZ"];
+            Assert.Equal("compressed hardfile", await http.GetStringAsync(url));
+            using var range = new HttpRequestMessage(HttpMethod.Get, url);
+            range.Headers.Range = new(0, 9);
+            using var part = await http.SendAsync(range);
+            Assert.Equal(HttpStatusCode.PartialContent, part.StatusCode);
+            Assert.True(part.Headers.CacheControl?.NoStore);
+            Assert.Equal("compressed", await part.Content.ReadAsStringAsync());
+            Assert.Equal("compressed hardfile", File.ReadAllText(path));
+            Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync(route + "/kick.rom")).StatusCode);
+            File.WriteAllText(path, "replacement");
+            Assert.Equal(HttpStatusCode.Conflict, (await http.GetAsync(url)).StatusCode);
+            await http.GetStringAsync(route);
+            Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync(url)).StatusCode);
+        }
+        finally { root.Delete(recursive: true); }
     }
 
     [Theory]
