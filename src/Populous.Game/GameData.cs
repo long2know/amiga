@@ -68,6 +68,13 @@ public sealed class GameData
         }
     }
 
+    public void WriteDirectory(string path)
+    {
+        Directory.CreateDirectory(path);
+        foreach (var (name, data) in files)
+            File.WriteAllBytes(Path.Combine(path, name), data);
+    }
+
     public static GameData FromAdf(byte[] disk)
     {
         static void Check(bool valid)

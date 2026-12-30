@@ -25,22 +25,25 @@ Open the address in a desktop or phone browser. On a phone, use *Add to Home Scr
 full-screen PWA.
 
 **Container deployment.** See the [single-volume Compose setup](../README.md#docker-linux-amd64).
-The GHCR image sets `Colonization__AssetDirectory=/app/data`. On startup the server imports
-`colonization-amiga.zip` and optionally `colonization-hybrid-hd.zip` into managed subdirectories
-of that volume. Keep custom files outside those directories: a replacement ZIP replaces the
-corresponding directory. With `BASE_URL=/amiga`, `/amiga/` serves the library, `/amiga/colonization/`
+The GHCR image sets `Colonization__AssetDirectory=/app/data`. Startup checks for ZIPs at the
+volume root and inside each game directory, regardless of `BASE_URL`. Colonization data goes
+in `amiga/colonization/`, its optional HD pack in `amiga/colonization/hybrid-hd/`, and Populous
+in `amiga/populous/`. Managed imports from the older layout migrate automatically. Keep custom
+files outside the managed directories: a replacement ZIP replaces the corresponding pack.
+With `BASE_URL=/amiga`, `/amiga/` serves the library, `/amiga/colonization/`
 serves the .NET game, WebSocket, saves API and HD assets, and `/amiga/populous/` serves the
 [Populous .NET game](POPULOUS.md). The proxy can preserve or strip `/amiga` but must pass
-the game segment. `BASE_URL=/colonization` retains the original single-game entry point.
+the game segment. `BASE_URL=/colonization` retains the original Colonization landing page,
+with Populous at `/colonization/populous/`. With no prefix, Populous is at `/populous/`.
 
 **Finding the game data.** The server checks the following in order:
 1. `Colonization:DataPath` in the configuration;
-2. `amiga/` under `Colonization:AssetDirectory` if configured;
+2. `amiga/colonization/` under `Colonization:AssetDirectory` if configured;
 3. the `COLONIZATION_DATA` environment variable;
 4. When no asset directory is configured, `Colonization_v1.1_AGA_0452.lha` or an extracted `ColonizationAGA` folder, searched upwards from the working directory and the app directory.
 
-Single-game mode requires the data at startup. The library remains available if Colonization
-cannot load its data. Do not put game files in the web root.
+If only Populous is installed, startup shows the library even with a legacy or empty
+prefix. Do not put game files in the web root.
 
 **HTTPS.** AudioWorklet and service workers need a secure context: either `localhost` or HTTPS.
 - Over plain HTTP on a LAN, the client falls back to a `ScriptProcessorNode`. Audio still works, but the app is not installable as a PWA.

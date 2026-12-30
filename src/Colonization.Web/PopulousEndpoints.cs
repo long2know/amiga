@@ -22,29 +22,9 @@ internal static class PopulousEndpoints
     }
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public static void Map(WebApplication app, WebHostSettings settings)
+    public static void Map(WebApplication app, WebHostSettings settings, GameData? data)
     {
         var group = app.MapGroup("/populous");
-        GameData? data = null;
-        try
-        {
-            var root = settings.AssetDirectory;
-            if (app.Configuration["POPULOUS_ADF"] is { Length: > 0 } adf)
-                data = GameData.FromAdf(File.ReadAllBytes(adf));
-            else if (!string.IsNullOrWhiteSpace(root))
-            {
-                var folder = AssetArchives.Resolve(Path.GetFullPath(root), "populous", "level.dat",
-                    "populous-amiga.zip", dir => data = GameData.FromDirectory(dir));
-                if (folder != null) data ??= GameData.FromDirectory(folder);
-                else if (File.Exists(Path.Combine(root, "populous.adf")))
-                    data = GameData.FromAdf(File.ReadAllBytes(Path.Combine(root, "populous.adf")));
-            }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
-        {
-            app.Logger.LogWarning("Populous unavailable: {Reason}", e.Message);
-            data = null;
-        }
         if (data == null)
         {
             group.MapGet("/worlds", () => Results.Text("Add populous-amiga.zip to /app/data and restart the container.",

@@ -2,7 +2,7 @@
 
 This repository includes [Populous](#populous-net) and an unofficial C# port of the
 Amiga AGA release of *Sid Meier's Colonization* (MicroProse, 1995).
-The game runs on .NET 10 without an emulator. It reads graphics, music, sound effects and text from
+Both games run on .NET 11 without an emulator. They read graphics, music, sound effects and text from
 **your own copy** of the game. See [port status and known differences](docs/PORTING.md).
 
 You can play it:
@@ -16,7 +16,7 @@ have their own licenses.
 
 ## Quick start
 
-Put `Colonization_v1.1_AGA_0452.lha` in the repository root, install the .NET 10 SDK, then run:
+Put `Colonization_v1.1_AGA_0452.lha` in the repository root, install the .NET 11 SDK, then run:
 
 ```sh
 dotnet run --project src/Colonization.Web
@@ -33,11 +33,12 @@ The [Web image workflow](https://github.com/long2know/colonization/actions/workf
 tests pull requests and publishes `ghcr.io/long2know/colonization:latest` on `main`.
 The registry image contains **no game data**. Use [compose.yaml](compose.yaml) with `DOCKER_DATA`
 set to your Docker storage directory. Create `${DOCKER_DATA}/games/colonization` writable by
-`1000:1000` and put these files directly inside it, **without unzipping**:
+`1000:1000` and put the ZIPs for your games directly inside it, **without unzipping**:
 
 - `colonization-amiga.zip` (for Colonization): Amiga graphics, fonts, music, sound effects and game data.
 - `colonization-hybrid-hd.zip` (optional): the Enhanced pack with its manifest.
 - `populous-amiga.zip` (for Populous): [make this pack from your disk](#populous-net).
+  A `populous.zip` containing `populous.adf` at its root also works.
 
 ```sh
 docker compose pull colonization
@@ -47,12 +48,22 @@ docker compose up -d colonization
 Open the [Amiga library](http://localhost:8918/amiga/), [Colonization Original](http://localhost:8918/amiga/colonization/?display=original),
 [Enhanced](http://localhost:8918/amiga/colonization/?display=enhanced&layout=wide&scaling=fit), or
 [Populous](http://localhost:8918/amiga/populous/). The sample sets `BASE_URL=/amiga`.
-Existing installations with `BASE_URL=/colonization` retain the single-game landing page.
+Existing installations with `BASE_URL=/colonization` keep the Colonization landing page and
+can open Populous at `/colonization/populous/`.
 Keep your existing volume path when changing the prefix so your saves stay in place.
-Forward WebSocket upgrades if using a reverse proxy. The container imports the ZIPs into
-`amiga/`, `hybrid-hd/` and `populous/` on the same `/app/data` mount and keeps `saves/` separate.
-Restart to import a changed ZIP. Unchanged packs are reused; after a successful import
-you can remove the ZIPs. No LHA is needed in the container.
+Forward WebSocket upgrades if using a reverse proxy. On startup the container imports the
+ZIPs on the same persistent volume, independently of `BASE_URL`:
+
+| Input ZIP in `/app/data/` | Extracted assets |
+| --- | --- |
+| `colonization-amiga.zip` | `/app/data/amiga/colonization/` |
+| `colonization-hybrid-hd.zip` | `/app/data/amiga/colonization/hybrid-hd/` |
+| `populous-amiga.zip` or `populous.zip` | `/app/data/amiga/populous/` |
+
+You can also put a ZIP in `/app/data/amiga/<game>/`. For the same filename the volume
+root takes priority. ZIPs are not moved. Restart after adding a ZIP; unchanged packs
+are reused and the ZIPs can be removed after import. Existing managed packs migrate
+automatically, even without the ZIPs. Saves stay in `/app/data/saves/`.
 
 To create private ZIPs from your own media (Python 3.9+, omit `--hd enhanced-pack-hybrid`
 if you haven't [built the HD pack](docs/ENHANCED.md)):
@@ -69,7 +80,7 @@ Load it with `docker load -i artifacts/container/colonization-latest.tar`. Do no
 ## Populous (.NET)
 
 The desktop and web players share the C# engine in `src/Populous.Game`. No emulator, ROM or
-Amiga executable is needed to play. With .NET 10 and your 880 KiB OFS disk:
+Amiga executable is needed to play. With .NET 11 and your 880 KiB OFS disk:
 
 ```sh
 dotnet run tools/PackagePopulous.cs -- populous.adf populous-amiga.zip
@@ -84,7 +95,7 @@ to sculpt and use the upper-left map to travel. See [controls and fidelity notes
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) (or newer).
+- [.NET 11 SDK](https://dotnet.microsoft.com/download) (or newer).
 - The original data: **`Colonization_v1.1_AGA_0452.lha`** (the WHDLoad package of the Amiga AGA v1.1
   release), or the `ColonizationAGA` folder extracted from it. Both hosts look for it in this order:
   1. a path given on the command line (`--data <path>` or a positional argument; desktop only) or

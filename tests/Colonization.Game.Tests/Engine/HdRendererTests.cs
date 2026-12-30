@@ -186,7 +186,7 @@ public class HdRendererTests
     {
         for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
         {
-            string p = Path.Combine(d.FullName, "tests", "Colonization.Enhance.Tests", "bin", "Debug", "net10.0", "vector-test-pack", "fonts");
+            string p = Path.Combine(d.FullName, "tests", "Colonization.Enhance.Tests", "bin", "Debug", "net11.0", "vector-test-pack", "fonts");
             if (File.Exists(Path.Combine(p, "fonttiny-8.ttf"))) return p;
         }
         return null;

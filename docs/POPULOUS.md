@@ -1,4 +1,4 @@
-# Populous for .NET 10
+# Populous for .NET 11
 
 `Populous.Game` implements the simulation, isometric rendering and audio decoding in C#.
 `GameData.FromAdf` reads the OFS volume and validates the headers, block checksums and file
@@ -13,9 +13,12 @@ downloads are involved. Other disk variants and expansions have not been verifie
   number, or browse with Left/Right. F2 toggles sound. F5 saves to `Populous/save.json`
   under local application data; F9 restores. Space/Esc pauses, Home/End locates factions,
   1 through 0 select powers in toolbar order, and A/B/C/D issue settle/gather/join/fight.
-- **Browser:** use `/amiga/populous/` with `BASE_URL=/amiga`. The server imports
-  `populous-amiga.zip` into `/app/data/populous/`, or accepts `/app/data/populous.adf`
-  when no pack is present. A browser identity selects the server save slot. Old emulator
+- **Browser:** use `/amiga/populous/` with `BASE_URL=/amiga`, or `/colonization/populous/`
+  with the legacy `BASE_URL=/colonization`. Startup imports `populous-amiga.zip` from
+  `/app/data/` or `/app/data/amiga/populous/` into `/app/data/amiga/populous/`.
+  If the pack ZIP is absent, `populous.zip` containing `populous.adf` also works; only
+  game resources are extracted. A loose `/app/data/populous.adf` still works without
+  a pack. A browser identity selects the server save slot. Old emulator
   snapshots aren't compatible. Save before closing the page; a socket disconnect ends play.
 - **Both:** click a corner to use the selected tool, right-click to lower land. Click
   the small map or use arrows to move. Flat land lets followers settle. Larger settlements

@@ -108,7 +108,7 @@ Headless runs are classic 320×200 unless `--screen-width W`, or `--window-size 
 ## Windowed smoke test (Xvfb)
 
 ```
-xvfb-run -a -s "-screen 0 1280x800x24" dotnet src/Colonization.App/bin/Debug/net10.0/Colonization.App.dll \
+xvfb-run -a -s "-screen 0 1280x800x24" dotnet src/Colonization.App/bin/Debug/net11.0/Colonization.App.dll \
     --exit-after 120 --window-screenshot window.png
 ```
 `--window-screenshot` uses Raylib `TakeScreenshot` (which writes into the working directory) and moves

@@ -18,17 +18,20 @@ string prefix = (app.Configuration["BASE_URL"] ?? "").Trim().Trim('/');
 bool library = prefix.Length > 0 && !prefix.Equals("colonization", StringComparison.OrdinalIgnoreCase);
 bool hasColonization = true;
 var log = app.Logger;
+Populous.Game.GameData? populous;
 try
 {
     settings.Validate();
+    populous = AssetArchives.LoadPopulous(settings, app.Configuration["POPULOUS_ADF"], log);
     try
     {
-        AssetArchives.Load(settings);
+        AssetArchives.Load(settings, log);
         app.Services.GetRequiredService<IGameFactory>().EnsureReady();
     }
-    catch (InvalidOperationException ex) when (library)
+    catch (InvalidOperationException ex) when (library || populous != null)
     {
         hasColonization = false;
+        library = true;
         if (settings.AssetDirectory != null) settings.SaveDirectory ??= Path.Combine(settings.AssetDirectory, "saves");
         log.LogWarning("Colonization unavailable: {Reason}", ex.Message);
     }
@@ -89,7 +92,7 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 app.UseRouting();
-if (library) PopulousEndpoints.Map(app, settings);
+PopulousEndpoints.Map(app, settings, populous);
 app.Map("/ws", (HttpContext ctx, SessionManager sessions, WebHostSettings s, ILogger<SessionManager> l) =>
     GameSocketEndpoint.HandleAsync(ctx, sessions, s, l));
 SaveEndpoints.Map(app);
