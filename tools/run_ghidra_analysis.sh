@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
 # Reproduces analysis/: flatten the hunk executable, run Ghidra headless (68020), export pseudo-C,
 # then annotate AmigaOS library calls and rebuild the hunk index.
-#   GHIDRA_HOME  Ghidra 12.2+ install (default /config/tools/ghidra_12.2_PUBLIC)
-#   JAVA_HOME    JDK 25+ (default /config/tools/jdk-25*)
+#   GHIDRA_HOME  Ghidra 12.2+ install
+#   JAVA_HOME    JDK 25+ install
 # usage: tools/run_ghidra_analysis.sh [path/to/Colonization executable]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 EXE="${1:-assets/original/Colonization}"
-GHIDRA_HOME="${GHIDRA_HOME:-/config/tools/ghidra_12.2_PUBLIC}"
-export JAVA_HOME="${JAVA_HOME:-$(ls -d /config/tools/jdk-25* | head -1)}"
+: "${GHIDRA_HOME:?Set GHIDRA_HOME to the Ghidra installation directory}"
+: "${JAVA_HOME:?Set JAVA_HOME to the JDK installation directory}"
+for tool in "$GHIDRA_HOME/support/analyzeHeadless" "$JAVA_HOME/bin/java"; do
+  if [[ ! -x "$tool" ]]; then
+    echo "Missing executable: $tool" >&2
+    exit 1
+  fi
+done
 export PATH="$JAVA_HOME/bin:$PATH"
 mkdir -p analysis
 python3 tools/hunk_flatten.py "$EXE" analysis/Colonization.flat.bin analysis/hunkmap.json
