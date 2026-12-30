@@ -14,12 +14,23 @@ builder.Services.AddHostedService<SessionSweeper>();
 
 var app = builder.Build();
 var settings = app.Services.GetRequiredService<WebHostSettings>();
+string prefix = (app.Configuration["BASE_URL"] ?? "").Trim().Trim('/');
+bool library = prefix.Length > 0 && !prefix.Equals("colonization", StringComparison.OrdinalIgnoreCase);
+bool hasColonization = true;
 var log = app.Logger;
 try
 {
     settings.Validate();
-    AssetArchives.Load(settings);
-    app.Services.GetRequiredService<IGameFactory>().EnsureReady();
+    try
+    {
+        AssetArchives.Load(settings);
+        app.Services.GetRequiredService<IGameFactory>().EnsureReady();
+    }
+    catch (InvalidOperationException ex) when (library)
+    {
+        hasColonization = false;
+        log.LogWarning("Colonization unavailable: {Reason}", ex.Message);
+    }
 }
 catch (InvalidOperationException ex)
 {
@@ -37,18 +48,35 @@ if (app.Services.GetRequiredService<IGameFactory>() is OriginalDataGameFactory {
 // Clients reconnect to a fresh session when the server is back (their saves persist).
 app.Lifetime.ApplicationStopping.Register(() => app.Services.GetRequiredService<SessionManager>().Shutdown());
 
-string prefix = (app.Configuration["BASE_URL"] ?? "").Trim().Trim('/');
-if (prefix.Length > 0)
+if (prefix.Length > 0) app.UsePathBase("/" + prefix);
+if (library)
 {
-    app.UsePathBase("/" + prefix);
     app.Use(async (context, next) =>
     {
-        if (!context.Request.Path.HasValue && context.Request.PathBase.HasValue)
-            context.Response.Redirect(context.Request.PathBase + "/" + context.Request.QueryString);
-        else
-            await next();
+        if (context.Request.Path == "/")
+            context.Request.Path = "/library.html";
+        else if (!hasColonization && context.Request.Path.StartsWithSegments("/colonization"))
+        {
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            await context.Response.WriteAsync("Colonization requires colonization-amiga.zip in /app/data. Restart after adding it.");
+            return;
+        }
+        await next();
     });
+    app.UsePathBase("/colonization");
 }
+app.Use(async (context, next) =>
+{
+    var request = context.Request;
+    if ((!request.Path.HasValue && request.PathBase.HasValue) || request.Path == "/populous")
+    {
+        // Keep an external reverse-proxy prefix even when it was stripped upstream.
+        string last = (request.PathBase + request.Path).Value!.Split('/')[^1];
+        context.Response.Redirect($"./{last}/{request.QueryString}");
+    }
+    else
+        await next();
+});
 app.UseWebSockets();
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions

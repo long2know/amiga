@@ -28,8 +28,10 @@ full-screen PWA.
 The GHCR image sets `Colonization__AssetDirectory=/app/data`. On startup the server imports
 `colonization-amiga.zip` and optionally `colonization-hybrid-hd.zip` into managed subdirectories
 of that volume. Keep custom files outside those directories: a replacement ZIP replaces the
-corresponding directory. Set `BASE_URL=/colonization` to serve the client, WebSocket, saves API
-and HD assets under that prefix. Root routes remain available for proxies that strip it.
+corresponding directory. With `BASE_URL=/amiga`, `/amiga/` serves the library, `/amiga/colonization/`
+serves the .NET game, WebSocket, saves API and HD assets, and `/amiga/populous/` serves the
+[browser WASM game](POPULOUS.md). The proxy can preserve or strip `/amiga` but must pass
+the game segment. `BASE_URL=/colonization` retains the original single-game entry point.
 
 **Finding the game data.** The server checks the following in order:
 1. `Colonization:DataPath` in the configuration;
@@ -37,7 +39,8 @@ and HD assets under that prefix. Root routes remain available for proxies that s
 3. the `COLONIZATION_DATA` environment variable;
 4. When no asset directory is configured, `Colonization_v1.1_AGA_0452.lha` or an extracted `ColonizationAGA` folder, searched upwards from the working directory and the app directory.
 
-The server refuses to start if the data cannot be found, or if it lies inside the web root.
+Single-game mode requires the data at startup. The library remains available if Colonization
+cannot load its data. Do not put game files in the web root.
 
 **HTTPS.** AudioWorklet and service workers need a secure context: either `localhost` or HTTPS.
 - Over plain HTTP on a LAN, the client falls back to a `ScriptProcessorNode`. Audio still works, but the app is not installable as a PWA.

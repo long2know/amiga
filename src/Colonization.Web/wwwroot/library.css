@@ -1,0 +1,12 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #101820; color: #f2f5ef; font: 17px/1.5 system-ui, sans-serif; }
+main { width: min(92vw, 34rem); padding: 2rem 0; }
+small, a { color: #ffd878; }
+small { letter-spacing: .16em; }
+h1 { margin: .3em 0; }
+.card, button { display: block; margin: 1rem 0; padding: 1rem 1.25rem; border: 1px solid #435465; background: #1c2834; border-radius: .6rem; color: inherit; text-decoration: none; font: 600 1.25rem system-ui; cursor: pointer; }
+.card span { display: block; color: #bacbdb; font: 1rem/1.8 system-ui; }
+.card:hover, button:hover { border-color: #ffd878; }
+[hidden] { display: none !important; }
+input { max-width: 100%; font: inherit; }
+#player { position: fixed; inset: 0; width: 100%; height: 100%; background: black; }

@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "description": "Headless-browser smoke test for src/Colonization.Web (see docs/WEB.md).",
-  "scripts": { "e2e": "node e2e.mjs", "test": "node --test unit.test.mjs" },
+  "scripts": { "e2e": "node e2e.mjs", "test": "node --test unit.test.mjs populous.test.mjs" },
   "devDependencies": { "playwright-core": "^1.50.0" }
 }

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:">
+  <title>Populous | Amiga</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../library.css">
+  <script type="module" src="play.js"></script>
+</head>
+<body>
+  <main>
+    <a href="../">Amiga library</a>
+    <h1>Populous</h1>
+    <p>Choose your <strong>populous.adf</strong>. The disk stays in this browser and is never uploaded.</p>
+    <input id="disk" type="file" accept=".adf" aria-label="Populous disk" disabled>
+    <p role="status" id="status"></p>
+    <section hidden id="ready">
+      <details>
+        <summary>Conquest world lookup</summary>
+        <p><label>World <input type="number" min="0" max="494" value="0" id="world"></label>
+          <output for="world"></output></p>
+      </details>
+      <button id="play">Play Populous</button>
+      <p>Allow a moment for the Amiga to boot. Click the land on the small map to move the view.
+        Left-click to raise land, right-click to lower it. Press Esc to release the mouse.</p>
+      <p>Move to the bottom of the screen for Save State and Load State.</p>
+    </section>
+    <small>WEBASSEMBLY &middot; <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> /
+      <a href="https://github.com/EmulatorJS/libretro-uae">PUAE</a></small>
+  </main>
+  <div id="player" hidden></div>
+</body>
+</html>

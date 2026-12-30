@@ -1,5 +1,8 @@
 # Local game data, saves and derived media
 *.lha
+*.adf
+populous.zip
+/src/Colonization.Web/wwwroot/populous/runtime/
 colonization-*.zip
 *.iso
 *.sav

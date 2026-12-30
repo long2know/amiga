@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     environment:
-      BASE_URL: /colonization
+      BASE_URL: /amiga
     ports:
       - "8918:8080"
     volumes:

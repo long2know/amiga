@@ -181,6 +181,21 @@ public sealed class EndpointTests : IClassFixture<EndpointTests.Host>
         Assert.Equal(HttpStatusCode.NotFound, (await req(HttpMethod.Get, "/Colony01.sav")).StatusCode);
     }
 
+    [Fact]
+    public async Task LibraryRoutesBothGamesAndPreservesQueryStrings()
+    {
+        using var library = _host.WithWebHostBuilder(builder => builder.UseSetting("BASE_URL", "/amiga"));
+        using var http = library.CreateClient();
+        Assert.Contains("populous/", await http.GetStringAsync("/amiga/"));
+        Assert.Contains("Populous disk", await http.GetStringAsync("/amiga/populous"));
+        Assert.Contains("openDisk", await http.GetStringAsync("/amiga/populous/disk.js"));
+        var response = await http.GetAsync("/amiga/colonization?display=enhanced");
+        Assert.Equal("/amiga/colonization/?display=enhanced", response.RequestMessage!.RequestUri!.PathAndQuery);
+        Assert.Contains("id=\"screen\"", await response.Content.ReadAsStringAsync());
+        Assert.Contains("status", await http.GetStringAsync("/amiga/colonization/healthz"));
+        Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync("/amiga/populous/populous.adf")).StatusCode);
+    }
+
     [Theory]
     [InlineData("/", HttpStatusCode.OK)]
     [InlineData("/manifest.webmanifest", HttpStatusCode.OK)]
