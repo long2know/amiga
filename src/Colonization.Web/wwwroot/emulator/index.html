@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; form-action 'none'; object-src 'none'">
+  <title>Amiga emulator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../library.css">
+  <link rel="stylesheet" href="./play.css">
+  <script type="module" src="./play.js"></script>
+</head>
+<body>
+  <main>
+    <a href="../">Amiga library</a>
+    <h1>Amiga emulator</h1>
+    <p>Play your own disk or installed game. Files stay in this browser and are never uploaded.</p>
+    <label for="media">Amiga disk (.adf) or WHDLoad game (.zip)</label>
+    <input id="media" type="file" accept=".adf,.zip" aria-describedby="formats">
+    <p id="formats">Use a raw or extended ADF, or zip the installed folder with its
+      <code>.slave</code> and game data. An installer alone won’t work.</p>
+    <div class="options">
+      <label>Machine
+        <select id="model">
+          <option value="A1200">A1200 · AGA</option>
+          <option value="A600">A600 · ECS</option>
+          <option value="A500">A500 · OCS</option>
+        </select>
+      </label>
+      <label>Controls
+        <select id="joyport">
+          <option value="mouse">Mouse + keyboard</option>
+          <option value="joystick">Joystick</option>
+        </select>
+      </label>
+    </div>
+    <p>Click the screen to capture the mouse. Press Esc to release it.
+      In joystick mode, use a gamepad or the arrow keys and X to fire.</p>
+    <details>
+      <summary>Firmware · <span id="firmware">Built-in AROS</span></summary>
+      <p>Some games need a matching Kickstart ROM. Use your own raw 1.3 ROM (256 KiB)
+        for the A500 or 3.1 ROM (512 KiB) for the A600 or A1200.</p>
+      <label for="kickstart">Kickstart ROM (optional)</label>
+      <input id="kickstart" type="file" accept=".rom,.bin,.a500,.a600,.a1200">
+      <button id="clear" hidden>Use AROS instead</button>
+    </details>
+    <output role="status" id="status"></output>
+    <button id="play" disabled>Play</button>
+    <small>WEBASSEMBLY &middot; <a href="./runtime/NOTICE.txt">EmulatorJS / PUAE notices</a></small>
+  </main>
+  <section id="session" aria-label="Amiga" hidden>
+    <header>
+      <a id="back" href="./">Back to launcher</a>
+      <span id="name"></span>
+      <button id="reset" disabled>Reset</button>
+    </header>
+    <div id="player"></div>
+    <p id="failure" role="alert" hidden></p>
+  </section>
+</body>
+</html>

@@ -1,0 +1,56 @@
+Amiga emulator runtime — third-party notices
+
+The staging script tools/amiga_runtime.py uses the npm distributions
+@emulatorjs/emulatorjs 4.2.3 and @emulatorjs/core-puae 4.2.3. It bundles
+the frontend, disables the update check and core CDN fallback, and mounts
+WHDLoad ZIP installs through a generated PUAE configuration. The WebAssembly
+core packages are unchanged.
+No games or proprietary Kickstart ROM images are supplied.
+
+EmulatorJS — GNU GPL version 3 (LICENSE.txt)
+https://github.com/EmulatorJS/EmulatorJS/tree/v4.2.3
+https://github.com/ethanaobrien/Gamepad
+
+RetroArch 1.21.0 — GNU GPL version 3 (LICENSE.txt)
+https://github.com/EmulatorJS/RetroArch/tree/6dd4353937ef48b6ec0bfbdbb15d1c5992d86927
+Core build scripts: https://github.com/EmulatorJS/build
+
+PUAE 5.0.0 — GNU GPL version 2 (LICENSE-PUAE.txt; also license.txt in each core)
+https://github.com/EmulatorJS/libretro-uae/tree/2245d3443cc12447c2c36c591ec50d6ed934fe69
+
+AROS replacement firmware, built into PUAE — AROS Public License 1.1
+(LICENSE-AROS.txt; see LEGAL-AROS.txt for component-specific terms)
+https://github.com/aros-development-team/AROS
+
+whdload.zip is PUAE's embedded helper volume, also staged separately from
+retrodep/WHDLoad_files.zip.c at the PUAE source revision above. Its .RTB
+relocation tables are not ROM images. WHDLoad is copyright Bert Jahn,
+all rights reserved. Its own terms apply; commercial use requires explicit
+written permission from the author. Other bundled utilities retain their
+respective licenses. See https://www.whdload.de/docs/en/copy.html
+
+Redistributors must comply with the applicable licenses, including making
+the corresponding source and build instructions available to recipients.
+
+nipplejs — Copyright (c) 2014 Yoann Moinet <yoann.moinet@gmail.com>
+Socket.IO — Copyright (c) 2014-present Guillermo Rauch and Socket.IO contributors
+
+The MIT License (MIT)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

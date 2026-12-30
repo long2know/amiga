@@ -28,7 +28,8 @@ try
         AssetArchives.Load(settings, log);
         app.Services.GetRequiredService<IGameFactory>().EnsureReady();
     }
-    catch (InvalidOperationException ex) when (library || populous != null)
+    catch (InvalidOperationException ex) when (library || populous != null ||
+        app.Environment.WebRootFileProvider.GetFileInfo("emulator/runtime/loader.js").Exists)
     {
         hasColonization = false;
         library = true;
@@ -72,7 +73,7 @@ if (library)
 app.Use(async (context, next) =>
 {
     var request = context.Request;
-    if ((!request.Path.HasValue && request.PathBase.HasValue) || request.Path == "/populous")
+    if ((!request.Path.HasValue && request.PathBase.HasValue) || request.Path == "/populous" || request.Path == "/emulator")
     {
         // Keep an external reverse-proxy prefix even when it was stripped upstream.
         string last = (request.PathBase + request.Path).Value!.Split('/')[^1];

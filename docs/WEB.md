@@ -1,6 +1,7 @@
 # Web host (`src/Colonization.Web`)
 
-The game runs **on the server**. Each browser connection gets a game session that ticks at 50 Hz in .NET,
+The native games run **on the server**. The optional Amiga emulator runs **in the browser**.
+For Colonization, each browser connection gets a game session that ticks at 50 Hz in .NET,
 using the same `Colonization.Game` core and `SceneHost` contract as the desktop host. The browser is a thin
 terminal:
 - the server sends it 320×200 indexed frames and mixed audio;
@@ -25,7 +26,8 @@ Open the address in a desktop or phone browser. On a phone, use *Add to Home Scr
 full-screen PWA.
 
 **Container deployment.** See the [single-volume Compose setup](../README.md#docker-linux-amd64).
-The GHCR image sets `Colonization__AssetDirectory=/app/data`. Startup checks for ZIPs at the
+`ghcr.io/long2know/amiga:latest` sets `BASE_URL=/amiga` and `Colonization__AssetDirectory=/app/data`.
+Startup checks for native game ZIPs at the
 volume root and inside each game directory, regardless of `BASE_URL`. Colonization data goes
 in `amiga/colonization/`, its optional HD pack in `amiga/colonization/hybrid-hd/`, and Populous
 in `amiga/populous/`. Managed imports from the older layout migrate automatically. Keep custom
@@ -42,8 +44,14 @@ with Populous at `/colonization/populous/`. With no prefix, Populous is at `/pop
 3. the `COLONIZATION_DATA` environment variable;
 4. When no asset directory is configured, `Colonization_v1.1_AGA_0452.lha` or an extracted `ColonizationAGA` folder, searched upwards from the working directory and the app directory.
 
-If only Populous is installed, startup shows the library even with a legacy or empty
-prefix. Do not put game files in the web root.
+If only Populous or the browser emulator is installed, startup shows the library even with
+a legacy or empty prefix. Do not put game files in the web root.
+
+**Browser emulator.** `/amiga/emulator/` runs independently of both native engines. Local
+disk images and ROMs stay in the browser. The browser downloads EmulatorJS and the PUAE
+WebAssembly core from the same host, not a third-party game service. The image workflow
+stages these files with `python3 tools/amiga_runtime.py`; run that once before starting
+a local development server or publishing a container. See [media and controls](../README.md#amiga-emulator).
 
 **HTTPS.** AudioWorklet and service workers need a secure context: either `localhost` or HTTPS.
 - Over plain HTTP on a LAN, the client falls back to a `ScriptProcessorNode`. Audio still works, but the app is not installable as a PWA.

@@ -1,7 +1,7 @@
 services:
-  colonization:
-    image: ghcr.io/long2know/colonization:latest
-    container_name: colonization
+  amiga:
+    image: ghcr.io/long2know/amiga:latest
+    container_name: amiga
     restart: unless-stopped
     user: "1000:1000"
     environment:
@@ -9,4 +9,4 @@ services:
     ports:
       - "8918:8080"
     volumes:
-      - ${DOCKER_DATA}/games/colonization:/app/data
+      - ${DOCKER_DATA}/games/amiga:/app/data

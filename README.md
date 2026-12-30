@@ -1,14 +1,13 @@
-# Colonization and Populous — Amiga ports for .NET
+# Amiga
 
-This repository includes [Populous](#populous-net) and an unofficial C# port of the
-Amiga AGA release of *Sid Meier's Colonization* (MicroProse, 1995).
-Both games run on .NET 11 without an emulator. They read graphics, music, sound effects and text from
-**your own copy** of the game. See [port status and known differences](docs/PORTING.md).
+The library offers three independent ways to play:
 
-You can play it:
-- **on the desktop** (`src/Colonization.App`, Raylib): Windows, Linux x64 and macOS;
-- **in a browser** (`src/Colonization.Web`, ASP.NET Core): desktop browsers, phones and tablets with touch
-  controls; the game runs on the server and streams its picture and sound to the page.
+- **[Colonization](docs/PORTING.md)** — an unofficial C# port of the Amiga AGA release of *Sid Meier's Colonization*.
+- **[Populous](#populous-net)** — a C# game engine with desktop and browser players.
+- **[Amiga emulator](#amiga-emulator)** — run your own ADF disk or installed WHDLoad ZIP locally in the browser.
+
+The two native ports use .NET 11 on the desktop or server, not the emulator. The optional
+emulator uses WebAssembly and does not need either game's asset pack.
 
 The game data is copyrighted and **not included**. Keep the archive, `assets/` and save files out of
 public repositories. The [filter shaders](src/Colonization.Web/wwwroot/js/filters/ATTRIBUTION.md)
@@ -16,7 +15,16 @@ have their own licenses.
 
 ## Quick start
 
-Put `Colonization_v1.1_AGA_0452.lha` in the repository root, install the .NET 11 SDK, then run:
+For Docker, see [the single-volume setup](#docker-linux-amd64). From source, use the .NET 11
+SDK and Python 3.9+ to stage the browser emulator and start the library:
+
+```sh
+python3 tools/amiga_runtime.py
+BASE_URL=/amiga dotnet run --project src/Colonization.Web
+```
+
+Open [localhost:5080/amiga/](http://localhost:5080/amiga/). For just the native
+Colonization port, put `Colonization_v1.1_AGA_0452.lha` in the repository root and run:
 
 ```sh
 dotnet run --project src/Colonization.Web
@@ -29,11 +37,11 @@ the [locally generated HD pack](docs/ENHANCED.md). To use the optional hybrid pa
 
 ## Docker (Linux AMD64)
 
-The [Web image workflow](https://github.com/long2know/colonization/actions/workflows/web.yml)
-tests pull requests and publishes `ghcr.io/long2know/colonization:latest` on `main`.
+The [Web image workflow](https://github.com/long2know/amiga/actions/workflows/web.yml)
+tests pull requests and publishes `ghcr.io/long2know/amiga:latest` on `main`.
 The registry image contains **no game data**. Use [compose.yaml](compose.yaml) with `DOCKER_DATA`
-set to your Docker storage directory. Create `${DOCKER_DATA}/games/colonization` writable by
-`1000:1000` and put the ZIPs for your games directly inside it, **without unzipping**:
+set to your Docker storage directory. Create `${DOCKER_DATA}/games/amiga` writable by
+`1000:1000` and put the ZIPs for the native games directly inside it, **without unzipping**:
 
 - `colonization-amiga.zip` (for Colonization): Amiga graphics, fonts, music, sound effects and game data.
 - `colonization-hybrid-hd.zip` (optional): the Enhanced pack with its manifest.
@@ -41,16 +49,19 @@ set to your Docker storage directory. Create `${DOCKER_DATA}/games/colonization`
   A `populous.zip` containing `populous.adf` at its root also works.
 
 ```sh
-docker compose pull colonization
-docker compose up -d colonization
+docker compose pull amiga
+docker compose up -d amiga
 ```
 
 Open the [Amiga library](http://localhost:8918/amiga/), [Colonization Original](http://localhost:8918/amiga/colonization/?display=original),
-[Enhanced](http://localhost:8918/amiga/colonization/?display=enhanced&layout=wide&scaling=fit), or
-[Populous](http://localhost:8918/amiga/populous/). The sample sets `BASE_URL=/amiga`.
-Existing installations with `BASE_URL=/colonization` keep the Colonization landing page and
-can open Populous at `/colonization/populous/`.
-Keep your existing volume path when changing the prefix so your saves stay in place.
+[Enhanced](http://localhost:8918/amiga/colonization/?display=enhanced&layout=wide&scaling=fit),
+[Populous](http://localhost:8918/amiga/populous/) or the [emulator](http://localhost:8918/amiga/emulator/).
+
+**Upgrading from the Colonization image:** change just `image:` to `ghcr.io/long2know/amiga:latest`
+in your existing Compose service. Keep its service name and host volume path to reuse your
+packs and saves. Do not start a second service on the same port. The default prefix is
+`/amiga`; explicit `BASE_URL=/colonization` keeps the old landing page with Populous and the
+emulator at `/colonization/populous/` and `/colonization/emulator/`.
 Forward WebSocket upgrades if using a reverse proxy. On startup the container imports the
 ZIPs on the same persistent volume, independently of `BASE_URL`:
 
@@ -73,9 +84,23 @@ dotnet run --project src/Colonization.Extract -- Colonization_v1.1_AGA_0452.lha 
 python3 tools/package_assets.py artifacts/packs --hd enhanced-pack-hybrid
 ```
 
-For a private, offline image with both local inputs bundled, use
+For a private, offline image with the local Colonization inputs bundled, first run
+`python3 tools/amiga_runtime.py`, then
 `dotnet publish src/Colonization.Web -c Release -r linux-x64 --no-self-contained -p:PublishProfile=LocalImage -t:PublishContainer`.
-Load it with `docker load -i artifacts/container/colonization-latest.tar`. Do not redistribute that archive.
+Load it with `docker load -i artifacts/container/amiga-latest.tar`. Do not redistribute that archive.
+
+## Amiga emulator
+
+Open **Amiga emulator** in the library. Select an `.adf` or a `.zip` of an **installed**
+WHDLoad game including the `.slave` and its data, choose a machine and controls, then
+press **Play**. A WHDLoad installer alone isn't the game. This player reads local files;
+it doesn't upload them, put them in `/app/data`, or change the native ports or their saves.
+
+The image includes the pinned EmulatorJS/PUAE browser runtime and its open AROS firmware.
+Some titles require a specific machine or a compatible Kickstart ROM you provide. No
+proprietary firmware is bundled. For source builds, `tools/amiga_runtime.py` verifies the
+downloads and generates the ignored `wwwroot/emulator/runtime/` files. See the
+[runtime notices and sources](tools/amiga_runtime.NOTICE.txt).
 
 ## Populous (.NET)
 
@@ -89,7 +114,7 @@ dotnet run --project src/Populous.App -- populous-amiga.zip
 BASE_URL=/amiga POPULOUS_ADF="$PWD/populous.adf" dotnet run --project src/Colonization.Web
 ```
 
-For Docker put the ZIP in `/app/data` and restart. There is no browser disk picker. The web
+For Docker put the ZIP in `/app/data` and restart. The native port does not use the emulator's disk picker. The web
 host runs Populous independently of Colonization. Start at `GENESIS`, click terrain corners
 to sculpt and use the upper-left map to travel. See [controls and fidelity notes](docs/POPULOUS.md).
 
@@ -237,7 +262,7 @@ File formats: [docs/FORMATS.md](docs/FORMATS.md).
 ## Tests
 
 ```
-dotnet test                                     # Formats, Game (incl. UI playtests) and Web tests
+dotnet test Amiga.sln                           # Formats, Game (incl. UI playtests) and Web tests
 ```
 Tests that need the original archive are skipped automatically when it cannot be found. Longer
 playtests: `PLAYTEST_TURNS=n` (human-like game) and `PLAYTEST_LONG=1` (250-turn AI games).
@@ -248,6 +273,8 @@ dotnet run --project src/Colonization.Web --urls http://127.0.0.1:5080   # in an
 cd tests/web-e2e && npm ci
 npm test                                        # JS unit tests (jitter buffer, gestures, layout)
 node e2e.mjs                                    # screenshots → artifacts/web-screenshots/
+# Against the library with BASE_URL=/amiga and the staged runtime:
+node amiga.mjs                                  # boots synthetic ADF and WHDLoad ZIP; no game data needed
 ```
 
 The desktop host also has a scriptable headless mode for automated UI tests
@@ -263,7 +290,9 @@ src/Colonization.Game      the port, platform independent: Engine (Surface, scen
                            (units, colonies, Europe, natives, combat, AI, politics, turn loop), Ui
 src/Colonization.App       desktop host (Raylib): window, scaling, input, audio, headless test mode
 src/Colonization.Web       browser host: ASP.NET Core sessions + WebSocket streaming, wwwroot client,
-                           per-browser saves, PWA
+                           per-browser saves, PWA, optional browser-local Amiga emulator
+src/Populous.Game          native simulation, graphics, disk and audio decoders
+src/Populous.App           desktop player for Populous
 src/Colonization.Extract   asset export CLI
 src/Colonization.Enhance   local HD pack builder
 tests/                     xUnit tests (Formats, Game, Web, Enhance) and browser tests

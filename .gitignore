@@ -1,10 +1,14 @@
 # Local game data, saves and derived media
 *.lha
 *.adf
-populous.zip
-populous-amiga.zip
+*.adz
+*.hdf
+*.rom
+*.kick
+*.slave
+*.zip
 /src/Colonization.Web/wwwroot/populous/runtime/
-colonization-*.zip
+/src/Colonization.Web/wwwroot/emulator/runtime/
 *.iso
 *.sav
 *.sav.bak

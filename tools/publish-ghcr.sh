@@ -27,6 +27,7 @@ then
     trap 'rm -f "$DOCKER_CONFIG/config.json"; rmdir "$DOCKER_CONFIG"' EXIT
     gh auth token --hostname github.com | docker login ghcr.io -u long2know --password-stdin
 fi
+python3 tools/amiga_runtime.py
 dotnet publish src/Colonization.Web -c Release -r linux-x64 --no-self-contained \
     -p:PublishProfile=Ghcr -t:PublishContainer
-docker buildx imagetools inspect ghcr.io/long2know/colonization:latest
+docker buildx imagetools inspect ghcr.io/long2know/amiga:latest

@@ -17,16 +17,26 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 11.0.x
-      - run: dotnet test Colonization.sln -c Release
+      - name: Stage the self-hosted Amiga emulator
+        run: python3 tools/amiga_runtime.py
+      - run: dotnet test Amiga.sln -c Release
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm test
         working-directory: tests/web-e2e
+      - name: Boot synthetic ADF and WHDLoad media without game data
+        run: |
+          npm ci --prefix tests/web-e2e --ignore-scripts
+          BASE_URL=/amiga dotnet run --no-build -c Release --project src/Colonization.Web --no-launch-profile --urls http://127.0.0.1:5080 &
+          host=$!
+          trap 'kill "$host" 2>/dev/null || true' EXIT
+          curl -fsS --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:5080/amiga/healthz
+          node tests/web-e2e/amiga.mjs
 
   publish:
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'long2know/colonization'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'long2know/amiga'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,6 +54,8 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Stage the self-hosted Amiga emulator
+        run: python3 tools/amiga_runtime.py
       - name: Publish web host without game data
         run: dotnet publish src/Colonization.Web -c Release -r linux-x64 --no-self-contained -p:PublishProfile=Ghcr -t:PublishContainer
-      - run: docker buildx imagetools inspect ghcr.io/long2know/colonization:latest
+      - run: docker buildx imagetools inspect ghcr.io/long2know/amiga:latest

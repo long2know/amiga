@@ -198,6 +198,24 @@ public sealed class EndpointTests : IClassFixture<EndpointTests.Host>
     }
 
     [Theory]
+    [InlineData("/amiga", "/amiga")]
+    [InlineData("/games/amiga", "/games/amiga")]
+    [InlineData("/amiga", "")]
+    [InlineData("/colonization", "/colonization")]
+    public async Task EmulatorWorksWithAndWithoutProxyPrefix(string setting, string prefix)
+    {
+        using var site = _host.WithWebHostBuilder(builder => builder.UseSetting("BASE_URL", setting));
+        using var http = site.CreateClient();
+        if (setting != "/colonization")
+            Assert.Contains("href=\"emulator/\"", await http.GetStringAsync(prefix + "/"));
+        using var response = await http.GetAsync(prefix + "/emulator?test=1");
+        Assert.Equal(prefix + "/emulator/?test=1", response.RequestMessage!.RequestUri!.PathAndQuery);
+        Assert.Contains("Amiga emulator", await response.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, (await http.GetAsync(prefix + "/emulator/play.js")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync(prefix + "/emulator/game.adf")).StatusCode);
+    }
+
+    [Theory]
     [InlineData("/", HttpStatusCode.OK)]
     [InlineData("/manifest.webmanifest", HttpStatusCode.OK)]
     [InlineData("/js/main.js", HttpStatusCode.OK)]
