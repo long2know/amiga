@@ -7,17 +7,23 @@ const floppyName = /\.(adf|adz)$/i;
 export const maxDisks = 20; // PUAE's DC_MAX_SIZE
 const invalidZip = () => { throw new Error('The ZIP is damaged or incomplete. Choose a valid disk or WHDLoad ZIP.'); };
 
-async function checkAdf(file) {
+async function prepareAdf(file) {
   const maxTracks = 166; // PUAE supports up to 83 double-sided cylinders.
   const header = await file.slice(0, 12 + maxTracks * 12).arrayBuffer();
   const magic = new TextDecoder().decode(new Uint8Array(header).subarray(0, 8));
   const modern = magic === 'UAE-1ADF';
   if (!modern && magic !== 'UAE--ADF') {
-    // Raw disks can use custom boot blocks. Check DD/HD, DiskSpare and sector-header geometries.
+    // PUAE identifies DD/HD, DiskSpare and sector-header layouts by exact length.
+    // Exclude a partial trailer from the virtual floppy, not the source file.
     const trackSizes = [11 * 512, 22 * 512, 12 * 512, 24 * 512, 11 * 528, 22 * 528];
-    if (![160, 162, 164, 166].some(tracks => trackSizes.includes(file.size / tracks)))
-      throw new Error('Choose a raw ADF (usually 880 or 1,760 KiB) or a UAE extended ADF.');
-    return;
+    for (const tracks of [160, 162, 164, 166]) {
+      for (const trackSize of trackSizes) {
+        const length = tracks * trackSize;
+        if (file.size === length) return file;
+        if (file.size > length && file.size - length < 512) return new File([file.slice(0, length)], file.name);
+      }
+    }
+    throw new Error('Choose a raw ADF (usually 880 or 1,760 KiB) or a UAE extended ADF.');
   }
 
   const invalid = () => { throw new Error('The extended ADF track table is damaged or incomplete.'); };
@@ -33,7 +39,8 @@ async function checkAdf(file) {
     if (modern && (length > 65535 || length % 2 || view.getUint32(pos + 8) > length * 8)) invalid();
     bytes += length;
   }
-  if (!bytes || end + bytes !== file.size) invalid();
+  if (!bytes || end + bytes > file.size) invalid();
+  return end + bytes === file.size ? file : new File([file.slice(0, end + bytes)], file.name);
 }
 
 // WHDLoad archives stay intact. Disk images are decoded before reaching PUAE.
@@ -154,8 +161,8 @@ async function unpackGzip(file) {
   const size = new DataView(await file.slice(-4).arrayBuffer()).getUint32(0, true);
   if (!size || size > limit) throw new Error(`Choose a disk image that expands to at most ${limit / MiB} MiB.`);
   const bytes = await expand(file, size, 'gzip');
-  // Some conversions gzip the original ZIP rather than the HDF inside it.
-  const zip = hard && bytes.length >= 4 && new DataView(bytes.buffer).getUint32(0, true) === 0x04034b50;
+  // Some conversions gzip the original ZIP rather than the disk inside it.
+  const zip = bytes.length >= 4 && new DataView(bytes.buffer).getUint32(0, true) === 0x04034b50;
   return new File([bytes], file.name.slice(0, -4) + (zip ? '.zip' : hard ? '.hdf' : '.adf'));
 }
 
@@ -185,7 +192,7 @@ async function cdImage(file) {
 
 export async function prepareMedia(selection) {
   let disks = Array.from(selection);
-  if (disks.length === 1 && /\.hdz$/i.test(disks[0].name)) disks[0] = await unpackGzip(disks[0]);
+  if (disks.length === 1) disks[0] = await unpackGzip(disks[0]);
   if (disks.length === 1 && hardfileName.test(disks[0].name)) return hardfile(disks[0]);
   if (disks.length === 1 && /\.(iso|chd)$/i.test(disks[0].name)) return cdImage(disks[0]);
   if (disks.length === 1 && /\.zip$/i.test(disks[0].name)) {
@@ -212,8 +219,9 @@ export async function prepareMedia(selection) {
     throw new Error('Choose ADF/ADZ disks together, one HDF/HDZ, one CD32 CHD/ISO, or one disk or WHDLoad ZIP.');
   if (disks.length > maxDisks) throw new Error(`Choose up to ${maxDisks} floppy disks.`);
   for (let i = 0; i < disks.length; i++) {
-    disks[i] = await unpackGzip(disks[i]);
-    await checkAdf(disks[i]);
+    const disk = await unpackGzip(disks[i]);
+    if (/\.zip$/i.test(disk.name)) throw new Error('The ADZ contains a ZIP. Select that ADZ directly.');
+    disks[i] = await prepareAdf(disk);
   }
   disks.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }));
   return { type: 'adf', file: disks[0], disks };

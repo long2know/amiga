@@ -69,7 +69,18 @@ test('mixes compressed ADZ and ADF floppies and rejects damaged gzip', async () 
   await assert.rejects(detectMedia(new File([compressed], 'Bad.adz')));
 });
 
-test('distinguishes CD-ROM CHDs from hard drives and accepts split or combined CD32 firmware', async () => {
+test('mounts complete tracks from ADZ with trailing bytes or a wrapped disk ZIP', async () => {
+  const disk = Buffer.alloc(880 * 1024, 3);
+  const extra = Buffer.concat([disk, Buffer.from('trailer')]);
+  for (const data of [extra, zip(['Game.adf', extra])]) {
+    const image = await prepareMedia([new File([gzipSync(data)], 'Game.adz')]);
+    assert.equal(image.type, 'adf');
+    assert.deepEqual(Buffer.from(await image.file.arrayBuffer()), disk);
+  }
+  await assert.rejects(detectMedia(new File([gzipSync(disk.subarray(1))], 'Short.adz')), /ADF/);
+});
+
+test('recognizes a CD-ROM CHD without sector padding and distinguishes it from a hard drive', async () => {
   const cd = blankCd();
   assert.equal(await detectMedia(new File([cd], 'Disc.CHD')), 'chd');
   await assert.rejects(detectMedia(new File([cd.subarray(0, 124)], 'Truncated.chd')), /CD-ROM/);
@@ -79,6 +90,9 @@ test('distinguishes CD-ROM CHDs from hard drives and accepts split or combined C
   iso.write('CD001', 16 * 2048 + 1);
   assert.equal(await detectMedia(new File([iso], 'Disc.ISO')), 'iso');
   await assert.rejects(detectMedia(new File([iso.subarray(1)], 'Other.iso')), /ISO-9660/);
+});
+
+test('accepts split or combined CD32 firmware', () => {
   const ks = new File([Buffer.alloc(512 * 1024)], 'kick40060.CD32');
   const extended = new File([ks], 'kick40060.CD32.ext');
   assert.equal(kickstartName(new File([ks, extended], 'combined.rom'), 'CD32'), 'kick40060.CD32');
@@ -107,6 +121,8 @@ test('reads both generations of UAE extended ADF and rejects a truncated track',
   }
   for (const disk of [old, modern]) {
     assert.equal(await detectMedia(new File([disk], 'disk.adf')), 'adf');
+    const adz = new File([gzipSync(Buffer.concat([disk, Buffer.from([1])]))], 'disk.adz');
+    assert.equal((await prepareMedia([adz])).file.size, disk.length);
     await assert.rejects(detectMedia(new File([disk.subarray(0, -1)], 'disk.adf')), /extended ADF/);
   }
 });

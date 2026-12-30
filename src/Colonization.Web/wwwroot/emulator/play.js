@@ -132,6 +132,7 @@ extra.onchange = async () => {
     const { disks } = selection;
     if (!/\.(adf|adz)$/i.test(file.name)) throw new Error('Select a single ADF or ADZ disk image.');
     const image = await prepareMedia([file]);
+    if (image.disks.length !== 1) throw new Error('Select a single floppy to insert in DF0.');
     const bytes = await image.file.arrayBuffer();
     if (session !== drive) return;
     if (disks.length >= session.manager.getDiskCount()) throw new Error('The disk list is full.');

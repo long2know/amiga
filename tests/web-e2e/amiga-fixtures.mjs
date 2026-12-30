@@ -62,7 +62,7 @@ export function blankCd() {
   const unit = 2448, hunk = unit * 8, frames = 320;
   const metadata = 124 + 4 * (frames / 8);
   const track = `TRACK:1 TYPE:MODE1 SUBTYPE:NONE FRAMES:${frames} PREGAP:0 PGTYPE:MODE1 PGSUB:NONE POSTGAP:0\0`;
-  const cd = Buffer.alloc(hunk);
+  const cd = Buffer.alloc(metadata + 16 + track.length);
   cd.write('MComprHD');
   cd.writeUInt32BE(124, 8);
   cd.writeUInt32BE(5, 12);

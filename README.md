@@ -102,7 +102,9 @@ Local files are never uploaded. Choose a machine and controls, then press **Play
 | Amiga CD32 | Single-file CD-ROM `.chd` v5 (recommended) or data-only `.iso` |
 | WHDLoad | ZIP of an **installed** game with its `.slave` and data, not just the installer |
 
-ADZ and HDZ are gzip streams, not renamed ZIPs. Extract the original disk image first.
+ADZ, HDZ and CHD files don't need padding to a sector boundary. ADZ and HDZ are
+gzip streams, not renamed ZIPs. The player also recognizes a disk ZIP inside a
+single ADZ or HDZ, but for new conversions gzip the extracted disk image directly.
 For CD32, use the CUE sheet with all tracks present, not just the first BIN file:
 
 ```sh
