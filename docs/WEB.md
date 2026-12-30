@@ -24,10 +24,18 @@ COLONIZATION_DATA=/path/Colonization_v1.1_AGA_0452.lha dotnet run --project src/
 Open the address in a desktop or phone browser. On a phone, use *Add to Home Screen* to install it as a
 full-screen PWA.
 
-**Finding the game data.** The server uses the first of these that exists (`Engine/Hosting/GameDataLocator`):
+**Container deployment.** See the [single-volume Compose setup](../README.md#docker-linux-amd64).
+The GHCR image sets `Colonization__AssetDirectory=/app/data`. On startup the server imports
+`colonization-amiga.zip` and optionally `colonization-hybrid-hd.zip` into managed subdirectories
+of that volume. Keep custom files outside those directories: a replacement ZIP replaces the
+corresponding directory. Set `BASE_URL=/colonization` to serve the client, WebSocket, saves API
+and HD assets under that prefix. Root routes remain available for proxies that strip it.
+
+**Finding the game data.** The server checks the following in order:
 1. `Colonization:DataPath` in the configuration;
-2. the `COLONIZATION_DATA` environment variable;
-3. `Colonization_v1.1_AGA_0452.lha`, or an extracted `ColonizationAGA` folder, searched upwards from the working directory and the app directory.
+2. `amiga/` under `Colonization:AssetDirectory` if configured;
+3. the `COLONIZATION_DATA` environment variable;
+4. When no asset directory is configured, `Colonization_v1.1_AGA_0452.lha` or an extracted `ColonizationAGA` folder, searched upwards from the working directory and the app directory.
 
 The server refuses to start if the data cannot be found, or if it lies inside the web root.
 

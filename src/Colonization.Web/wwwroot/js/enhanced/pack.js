@@ -12,7 +12,7 @@ export class HdPack {
   }
 
   /** Fetches the manifest; resolves to null when the server has no pack (404) or it is unusable. */
-  static async load(base = '/hdpack/') {
+  static async load(base = 'hdpack/') {
     try {
       const r = await fetch(base + 'manifest.json', { cache: 'no-cache' });
       if (!r.ok) return null;

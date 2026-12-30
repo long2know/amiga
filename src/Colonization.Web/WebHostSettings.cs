@@ -5,6 +5,8 @@ public sealed class WebHostSettings
 {
     public const string Section = "Colonization";
 
+    public string? AssetDirectory { get; set; }
+
     /// <summary>Path to Colonization_v1.1_AGA_0452.lha or the extracted folder (else $COLONIZATION_DATA / search).</summary>
     public string? DataPath { get; set; }
     /// <summary>HD pack directory served at /hdpack/ for the Enhanced display mode (else $COLONIZATION_HDPACK or

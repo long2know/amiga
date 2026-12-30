@@ -1,0 +1,12 @@
+services:
+  colonization:
+    image: ghcr.io/long2know/colonization:latest
+    container_name: colonization
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      BASE_URL: /colonization
+    ports:
+      - "8918:8080"
+    volumes:
+      - ${DOCKER_DATA}/games/colonization:/app/data

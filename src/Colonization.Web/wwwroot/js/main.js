@@ -186,7 +186,8 @@ function connect() {
   q.set('audio', params.get('audio') ?? 'adpcm');
   if (isTouch) q.set('touch', '1');
   if (wantedWidth !== WIDTH) q.set('width', String(wantedWidth));
-  const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?${q}`;
+  const url = new URL(`ws?${q}`, location.href);
+  url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
   const sock = new WebSocket(url);
   sock.binaryType = 'arraybuffer';
   ws = sock;

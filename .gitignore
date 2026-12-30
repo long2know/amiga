@@ -1,5 +1,6 @@
 # Local game data, saves and derived media
 *.lha
+colonization-*.zip
 *.iso
 *.sav
 *.sav.bak

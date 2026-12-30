@@ -18,6 +18,7 @@ var log = app.Logger;
 try
 {
     settings.Validate();
+    AssetArchives.Load(settings);
     app.Services.GetRequiredService<IGameFactory>().EnsureReady();
 }
 catch (InvalidOperationException ex)
@@ -36,6 +37,18 @@ if (app.Services.GetRequiredService<IGameFactory>() is OriginalDataGameFactory {
 // Clients reconnect to a fresh session when the server is back (their saves persist).
 app.Lifetime.ApplicationStopping.Register(() => app.Services.GetRequiredService<SessionManager>().Shutdown());
 
+string prefix = (app.Configuration["BASE_URL"] ?? "").Trim().Trim('/');
+if (prefix.Length > 0)
+{
+    app.UsePathBase("/" + prefix);
+    app.Use(async (context, next) =>
+    {
+        if (!context.Request.Path.HasValue && context.Request.PathBase.HasValue)
+            context.Response.Redirect(context.Request.PathBase + "/" + context.Request.QueryString);
+        else
+            await next();
+    });
+}
 app.UseWebSockets();
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions
@@ -46,6 +59,7 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "no-cache",
 });
 
+app.UseRouting();
 app.Map("/ws", (HttpContext ctx, SessionManager sessions, WebHostSettings s, ILogger<SessionManager> l) =>
     GameSocketEndpoint.HandleAsync(ctx, sessions, s, l));
 SaveEndpoints.Map(app);

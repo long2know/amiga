@@ -42,7 +42,7 @@ class EnhancedMode {
     c.addEventListener('webglcontextlost', e => { if (this.canvas !== c) return; e.preventDefault(); this.lost = true; env.fail?.('The graphics context was lost'); });
     const params = env.params ?? new URLSearchParams();
     // ?hdpack=off tests the pure fallback path (upscaled original assets).
-    this.pack = params.get('hdpack') === 'off' ? null : await HdPack.load(params.get('hdpack') || '/hdpack/');
+    this.pack = params.get('hdpack') === 'off' ? null : await HdPack.load(params.get('hdpack') || undefined);
     if (!this.canvas) return; // deactivated meanwhile
     this.stats.pack = this.pack ? { scale: this.pack.scale, entries: this.pack.entries.size, generator: this.pack.generator } : null;
     const filter = params.get('hdfilter') ?? 'xbrz';

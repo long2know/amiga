@@ -30,17 +30,33 @@ the [locally generated HD pack](docs/ENHANCED.md). To use the optional hybrid pa
 
 The [Web image workflow](https://github.com/long2know/colonization/actions/workflows/web.yml)
 tests pull requests and publishes `ghcr.io/long2know/colonization:latest` on `main`.
-The registry image contains **no game data**. From a directory containing your archive:
+The registry image contains **no game data**. Use [compose.yaml](compose.yaml) with `DOCKER_DATA`
+set to your Docker storage directory. Create `${DOCKER_DATA}/games/colonization` writable by
+`1000:1000` and put these files directly inside it, **without unzipping**:
+
+- `colonization-amiga.zip` (required): Amiga graphics, fonts, music, sound effects and game data.
+- `colonization-hybrid-hd.zip` (optional): the Enhanced pack with its manifest.
 
 ```sh
-docker run --rm --name colonization -p 127.0.0.1:5080:8080 \
-  --mount type=bind,src="$PWD/Colonization_v1.1_AGA_0452.lha",dst=/data/Colonization_v1.1_AGA_0452.lha,readonly \
-  --mount type=volume,src=colonization-home,dst=/home/app \
-  ghcr.io/long2know/colonization:latest
+docker compose pull colonization
+docker compose up -d colonization
 ```
 
-For Enhanced graphics, add `--mount type=bind,src="$PWD/enhanced-pack-hybrid",dst=/data/enhanced-pack,readonly`
-before the image name. The named volume persists saves across container replacements.
+Open [Original](http://localhost:8918/colonization/?display=original) or
+[Enhanced](http://localhost:8918/colonization/?display=enhanced&layout=wide&scaling=fit).
+Forward WebSocket upgrades if using a reverse proxy. The container imports the ZIPs into
+`amiga/` and `hybrid-hd/` on the same `/app/data` mount and keeps `saves/` separate.
+Restart to import a changed ZIP. Unchanged packs are reused; after a successful import
+you can remove the ZIPs. No LHA is needed in the container.
+
+To create private ZIPs from your own media (Python 3.9+, omit `--hd enhanced-pack-hybrid`
+if you haven't [built the HD pack](docs/ENHANCED.md)):
+
+```sh
+dotnet run --project src/Colonization.Extract -- Colonization_v1.1_AGA_0452.lha assets --no-music-render
+python3 tools/package_assets.py artifacts/packs --hd enhanced-pack-hybrid
+```
+
 For a private, offline image with both local inputs bundled, use
 `dotnet publish src/Colonization.Web -c Release -r linux-x64 --no-self-contained -p:PublishProfile=LocalImage -t:PublishContainer`.
 Load it with `docker load -i artifacts/container/colonization-latest.tar`. Do not redistribute that archive.
