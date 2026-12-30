@@ -1,0 +1,64 @@
+{
+  "_comment": "ESRGAN-family models evaluated for the raster pipeline. Weights are downloaded on first use into <cache>/models (never committed). Licences apply to the weights; the pack is generated locally for personal use and never distributed.",
+  "anime6b": {
+    "file": "RealESRGAN_x4plus_anime_6B.pth",
+    "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth",
+    "sha256": null,
+    "licence": "BSD-3-Clause",
+    "author": "Xintao Wang (Real-ESRGAN)",
+    "notes": "6-block RRDB trained on anime/illustration; flat shading, clean outlines, little invented texture."
+  },
+  "ultrasharp": {
+    "file": "4x-UltraSharp.pth",
+    "url": "https://huggingface.co/uwg/upscaler/resolve/main/ESRGAN/4x-UltraSharp.pth",
+    "sha256": null,
+    "licence": "CC-BY-NC-SA-4.0",
+    "author": "Kim2091",
+    "notes": "General upscaler that adds texture; good on painted pictures."
+  },
+  "remacri": {
+    "file": "4x_foolhardy_Remacri.pth",
+    "url": "https://huggingface.co/FacehugmanIII/4x_foolhardy_Remacri/resolve/main/4x_foolhardy_Remacri.pth",
+    "sha256": null,
+    "licence": "CC-BY-NC-SA-4.0",
+    "author": "foolhardy",
+    "notes": "Interpolated BSRGAN-based general model; less smoothing than BSRGAN."
+  },
+  "fatalpixels": {
+    "file": "4x-Fatal-Pixels.pth",
+    "url": "https://objectstorage.us-phoenix-1.oraclecloud.com/n/ax6ygfvpvzka/b/open-modeldb-files/o/4x-Fatal-Pixels.pth",
+    "sha256": null,
+    "licence": "CC-BY-NC-SA-4.0",
+    "author": "twittman",
+    "notes": "Pixel art / sprites."
+  },
+  "nxbrz": {
+    "file": "4x-NXbrz.pth",
+    "url": "https://objectstorage.us-phoenix-1.oraclecloud.com/n/ax6ygfvpvzka/b/open-modeldb-files/o/4x-NXbrz.pth",
+    "sha256": null,
+    "licence": "CC-BY-NC-SA-4.0",
+    "author": "archerpolation",
+    "notes": "xBRZ-style pixel art upscaler (crisp edges, flat fills)."
+  },
+  "diffusion": {
+    "_comment": "Diffusion detail pass (diffuse.py): diffusers-format Hugging Face repos, downloaded on first use into <cache>/models/hf (HF_HOME). Never committed.",
+    "dreamshaper8": {
+      "repo": "Lykon/dreamshaper-8",
+      "licence": "CreativeML-OpenRAIL-M",
+      "author": "Lykon",
+      "notes": "SD 1.5 fine-tune with a painterly/illustration bias; adds brushwork, faces and fabric at moderate denoise. Default."
+    },
+    "sd15": {
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "licence": "CreativeML-OpenRAIL-M",
+      "author": "Runway / CompVis (mirror)",
+      "notes": "Base SD 1.5; at the same denoise it changes far less than dreamshaper8 (little visible added detail)."
+    },
+    "tile": {
+      "repo": "lllyasviel/control_v11f1e_sd15_tile",
+      "licence": "CreativeML-OpenRAIL-M",
+      "author": "lllyasviel (ControlNet 1.1)",
+      "notes": "ControlNet Tile: conditions each tile on its own (upscaled) content, so composition and colours stay put."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Vector pipeline (tools/enhance/vector): pixel-art vectorizer, SVG rasterizer, TrueType builder
+pillow>=10
+fonttools>=4.40
+resvg-py>=0.2
+shapely>=2

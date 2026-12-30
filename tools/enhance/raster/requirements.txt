@@ -1,0 +1,10 @@
+# Raster pipeline (tools/enhance/raster). PyTorch with CUDA 12.8 wheels; falls back to CPU if no GPU.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch
+torchvision
+spandrel>=0.4
+numpy
+pillow
+diffusers>=0.30
+transformers>=4.44
+accelerate

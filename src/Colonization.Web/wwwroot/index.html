@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Colonization">
+  <title>Colonization</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div id="stage"><canvas id="screen" aria-label="Game screen" tabindex="0"></canvas></div>
+
+  <div id="controls" hidden data-layout="none">
+    <div id="dpad" class="panel" aria-label="Direction pad"></div>
+    <div id="choices" class="panel" hidden role="listbox" aria-label="Choices">
+      <div class="title"></div><div class="list"></div><div class="pager"></div>
+    </div>
+    <div class="zone panel" hidden></div>
+    <div class="zone panel" hidden></div>
+  </div>
+
+  <div id="toolbar">
+    <button id="btn-collapse" class="touch-only" title="Show / hide controls" aria-label="Show or hide controls">🎮</button>
+    <button id="btn-keyboard" title="Keyboard" aria-label="Keyboard">⌨</button>
+    <button id="btn-saves" title="Saved games" aria-label="Saved games">💾</button>
+    <button id="btn-mute" title="Sound on/off" aria-label="Sound">🔊</button>
+    <button id="btn-settings" title="Display settings" aria-label="Display settings">⚙</button>
+    <button id="btn-fullscreen" title="Fullscreen (F11)" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <input id="osk" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Text input">
+
+  <div id="saves" hidden role="dialog" aria-label="Saved games">
+    <div class="dialog">
+      <h2>Saved games</h2>
+      <p class="note">Kept on the server for this browser. Download them to back up or move a game to another device.</p>
+      <ul id="saves-list"></ul>
+      <p id="saves-status" aria-live="polite"></p>
+      <div class="row">
+        <label>Upload into <select id="saves-slot"></select></label>
+        <button id="saves-upload">Upload…</button>
+        <button id="saves-close">Close</button>
+      </div>
+      <input id="saves-file" type="file" accept=".sav,.dat" hidden>
+    </div>
+  </div>
+  <div id="settings" hidden role="dialog" aria-label="Display settings"></div>
+  <div id="toast" hidden role="status"></div>
+  <div id="audio-hint" hidden>Tap or press a key to enable sound</div>
+  <div id="rotate-hint" hidden>↻ Rotate for a bigger view</div>
+  <div id="overlay" hidden><div><p id="overlay-text"></p><button id="overlay-button" hidden></button></div></div>
+  <noscript>This game needs JavaScript.</noscript>
+</body>
+</html>

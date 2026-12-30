@@ -1,0 +1,194 @@
+{
+  // Raster pipeline settings (read by src/Colonization.Enhance/Raster/RasterPipeline.cs; the resolved class settings
+  // are passed to enhance_raster.py per job and hashed into each manifest entry's inputHash).
+  // Override per pack with <pack>/raster-settings.json or --set raster.settings=<file> (same shape, merged per class).
+  "remappable": [0, 1, 2, 3, 17, 18, 19],
+  // First matching glob wins (keys as in the manifest).
+  "classify": [
+    { "match": "pik:*", "class": "picture" },
+    { "match": "sheet:Terrain.ss/[0-9]", "class": "terrain-tile" },
+    { "match": "sheet:Terrain.ss/1[01]", "class": "terrain-tile" },
+    { "match": "sheet:Terrain.ss/*", "class": "terrain-overlay" },
+    { "match": "sheet:Phys0.ss/148", "class": "terrain-tile" },
+    { "match": "sheet:Phys0.ss/0", "class": "terrain-resource" },
+    { "match": "sheet:Phys0.ss/8[0-9]", "class": "terrain-resource" },
+    { "match": "sheet:Phys0.ss/9[0-9]", "class": "terrain-resource" },
+    { "match": "sheet:Phys0.ss/10[0-7]", "class": "terrain-resource" },
+    { "match": "sheet:Phys*.ss/*", "class": "terrain-feature" },
+    { "match": "sheet:WdCut*", "class": "woodcut" },
+    { "match": "sheet:CC-*", "class": "portrait" },
+    { "match": "sheet:Ind*", "class": "portrait" },
+    { "match": "sheet:Mss*", "class": "portrait" },
+    { "match": "sheet:Myr*", "class": "portrait" },
+    { "match": "sheet:Parch.ss/*", "class": "texture" },
+    { "match": "sheet:WoodTile.ss/*", "class": "texture" },
+    { "match": "sheet:Icons.ss/11[3-7]", "class": "sprite-face" },
+    { "match": "sheet:Building.ss/*", "class": "sprite-building" },
+    { "match": "sheet:Cloud.ss/*", "class": "sprite-soft" },
+    { "match": "sheet:*", "class": "sprite" }
+  ],
+  // "diffusion" (diffuse.py): SD 1.5 img2img + ControlNet Tile over the ESRGAN result at the pack scale. model/
+  // controlnet name models.json "diffusion" entries; strength = denoise; tile/overlap in HD px; fixed seed (+ a hash of
+  // the asset key). "assets": first matching glob overrides prompt/strength/keep per asset ({} or null disables).
+  // "keep": [x, y, w, h] source-px rectangles that keep the ESRGAN result (lettering). --set diffusion=0 skips it.
+  // "workScale": diffuse at this lower scale (terrain: 4, on a >=512-px mosaic of the tile) and Lanczos to the pack
+  // scale - at 8x a 16-px tile fills SD's whole receptive field and it invents abstract shapes; "second": strength of a
+  // light refinement pass at the pack scale afterwards.
+  "classes": {
+    "picture": {
+      "model": "fatalpixels", "context": "none", "pad": 8, "colorFix": 0.6, "crispBlend": 0,
+      "dedither": { "max_pair_distance": 0.36, "radius": 2, "periodicity": 0.92, "small_checker": true, "strength": 1.0 },
+      "diffusion": {
+        "model": "dreamshaper8", "controlnet": "tile", "strength": 0.5, "steps": 30, "cfg": 6, "controlScale": 1.0,
+        "tile": 768, "overlap": 128, "seed": 1492,
+        "prompt": "detailed oil painting, 17th century, hand-painted, fine brush strokes, rich texture, masterpiece",
+        "negative": "blurry, smooth, plastic, 3d render, photo, text, letters, watermark, signature, frame, deformed, extra fingers, lowres, jpeg artifacts",
+        "assets": {
+          "pik:Europe": { "prompt": "detailed oil painting of a 17th century european harbour town, gabled houses, wooden quay, calm water, fine brush strokes, masterpiece" },
+          "pik:Colony": { "prompt": "detailed oil painting of a green meadow by a river, distant blue mountains, wooden fence, fine brush strokes, masterpiece" },
+          "pik:OpenMenu": { "prompt": "detailed oil painting of a 16th century galleon with striped sails on a stormy sea, dramatic, fine brush strokes, masterpiece", "keep": [[0, 0, 162, 42]] },
+          "pik:Win": { "prompt": "detailed oil painting of independence hall at night with fireworks, colonial brick buildings, trees, fine brush strokes, masterpiece" },
+          "pik:Ccbkgd": { "prompt": "detailed oil painting of an 18th century georgian assembly hall interior, panelled walls, wooden door, checkered marble floor, fine brush strokes, masterpiece" },
+          "pik:Customiz": { "prompt": "detailed miniature paintings of landscapes and old world maps in wooden frames, fine brush strokes, masterpiece" },
+          "pik:Background": { "prompt": "carved stone bas-relief of sailing galleons, embossed, detailed chisel marks, masterpiece" }
+        }
+      }
+    },
+    "woodcut": {
+      "model": "anime6b", "context": "atlas", "pad": 6, "colorFix": 0.5, "crispBlend": 0,
+      "dedither": { "max_pair_distance": 0.25 },
+      "alpha": { "mode": "smooth", "lo": 0.35, "hi": 0.65 },
+      "diffusion": {
+        "model": "dreamshaper8", "controlnet": "tile", "strength": 0.5, "steps": 30, "cfg": 6.5, "controlScale": 1.0,
+        "tile": 768, "overlap": 128, "seed": 1492,
+        "prompt": "antique sepia woodcut engraving, 16th century, crisp ink hatching lines, high contrast, detailed historical illustration, masterpiece",
+        "negative": "blurry, smooth, plastic, 3d render, photo, text, letters, watermark, signature, frame, deformed, extra fingers, lowres, jpeg artifacts"
+      }
+    },
+    "portrait": {
+      "model": "anime6b", "context": "atlas", "pad": 6, "colorFix": 0.5, "crispBlend": 0,
+      "dedither": { "max_pair_distance": 0.25 },
+      "alpha": { "mode": "smooth", "lo": 0.35, "hi": 0.65 },
+      "diffusion": {
+        "model": "dreamshaper8", "controlnet": "tile", "strength": 0.55, "steps": 30, "cfg": 6, "controlScale": 1.0,
+        "tile": 768, "overlap": 128, "seed": 1776,
+        "prompt": "detailed oil painting portrait, 18th century colonial era, fine brush strokes, detailed face, hands and fabric, masterpiece",
+        "negative": "blurry, smooth, plastic, 3d render, photo, text, letters, watermark, signature, frame, deformed, extra fingers, lowres, jpeg artifacts",
+        "assets": {
+          "sheet:Ind*": { "prompt": "detailed oil painting portrait of a native american chief, 17th century, feathers, beads and leather, detailed face, fine brush strokes, masterpiece" }
+        }
+      }
+    },
+    // terrain diffusion runs on the wrapped mosaic with circular convolutions + per-step latent sync (exactly
+    // periodic, so tiles stay seamless)
+    "terrain-tile": {
+      "model": "ultrasharp", "context": "wrap", "colorFix": 0.6, "crispBlend": 0,
+      "dedither": null,
+      "diffusion": {
+        "model": "dreamshaper8", "controlnet": "tile", "strength": 0.3, "steps": 30, "cfg": 5, "controlScale": 1.0,
+        "seed": 1607, "workScale": 4, "second": 0.15,
+        "prompt": "hand-painted top-down terrain texture, painterly game map, detailed, seamless, masterpiece",
+        "negative": "abstract, pattern, psychedelic, saturated, colorful, cartoon, blurry, 3d render, text, letters, watermark, lowres, jpeg artifacts",
+        "assets": {
+          "sheet:Terrain.ss/0": { "prompt": "hand-painted top-down tundra texture, frozen ground, lichen and pebbles, painterly game map, detailed" },
+          "sheet:Terrain.ss/1": { "prompt": "hand-painted top-down sand desert texture, dunes and ripples, painterly game map, detailed" },
+          "sheet:Terrain.ss/2": { "prompt": "hand-painted top-down dry plains texture, cracked brown earth, painterly game map, detailed" },
+          "sheet:Terrain.ss/3": { "prompt": "hand-painted top-down golden prairie texture, wheat grass, painterly game map, detailed" },
+          "sheet:Terrain.ss/4": { "prompt": "hand-painted top-down lush grassland texture, green grass blades, painterly game map, detailed" },
+          "sheet:Terrain.ss/5": { "prompt": "hand-painted top-down savannah texture, green grass with dry patches, painterly game map, detailed" },
+          "sheet:Terrain.ss/6": { "strength": 0.2, "prompt": "hand-painted top-down marsh texture, wet grass and mud, painterly game map, detailed" },
+          "sheet:Terrain.ss/7": { "prompt": "hand-painted top-down swamp texture, dark green water and reeds, painterly game map, detailed" },
+          "sheet:Terrain.ss/8": { "strength": 0.2, "prompt": "hand-painted top-down desert texture with small cacti, painterly game map, detailed" },
+          "sheet:Terrain.ss/9": { "prompt": "hand-painted top-down arctic snow and ice texture, painterly game map, detailed" },
+          "sheet:Terrain.ss/1[01]": { "prompt": "hand-painted top-down deep ocean water texture, gentle waves, painterly game map, detailed" },
+          "sheet:Phys0.ss/148": { "prompt": "hand-painted top-down deep ocean water texture, gentle waves, painterly game map, detailed" }
+        }
+      }
+    },
+    // Terrain.ss edge overlays: stippled masks become soft blends
+    // (pad 24: the 64-px context is 512 HD px at scale 8, a size SD 1.5 handles well)
+    "terrain-overlay": {
+      "model": "ultrasharp", "context": "terrain", "pad": 24, "colorFix": 0.6, "crispBlend": 0, "minContextMatch": 0.6,
+      "dedither": null,
+      "alpha": { "mode": "feather", "lo": 0.0, "hi": 0.6, "keep": 0.0 },
+      "diffusion": {
+        "model": "dreamshaper8", "controlnet": "tile", "strength": 0.3, "steps": 30, "cfg": 5, "controlScale": 1.0,
+        "seed": 1607, "workScale": 4, "second": 0.15,
+        "prompt": "hand-painted top-down terrain texture, painterly game map, detailed, masterpiece",
+        "negative": "abstract, pattern, psychedelic, saturated, colorful, cartoon, blurry, 3d render, text, letters, watermark, lowres, jpeg artifacts"
+      }
+    },
+    // Phys0.ss rivers, hills, mountains, forests, roads, resources, coast
+    // Depixelized silhouette as alpha (smooth edges); a light depixelized colour share so the painted detail of the
+    // diffusion pass survives. No smooth_all: it rounds the straight edges where lake/river pieces meet the tile
+    // border.
+    "terrain-feature": {
+      "model": "ultrasharp", "context": "terrain", "pad": 24, "colorFix": 0.6, "crispBlend": 0, "minContextMatch": 0.6,
+      "dedither": null,
+      "vectorBase": { "weight": 0.15, "options": { "dither_squares": 0, "prune_redundant": 0 }, "outlineLock": { "dark": 0.3, "contrast": 0.25 } },
+      "alpha": { "mode": "vector", "blur": 0 },
+      "diffusion": {
+        "model": "dreamshaper8", "controlnet": "tile", "strength": 0.4, "steps": 30, "cfg": 5, "controlScale": 1.0,
+        "seed": 1607, "workScale": 4, "second": 0.2,
+        "prompt": "hand-painted top-down terrain, painterly game map, detailed, masterpiece",
+        "negative": "abstract, pattern, psychedelic, saturated, colorful, cartoon, blurry, 3d render, text, letters, watermark, lowres, jpeg artifacts",
+        "assets": {
+          "sheet:Phys0.ss/[1-9]": { "strength": 0.25, "prompt": "hand-painted top-down river winding through green banks, painterly game map, detailed" },
+          "sheet:Phys0.ss/[12][0-9]": { "strength": 0.25, "prompt": "hand-painted top-down river winding through green banks, painterly game map, detailed" },
+          "sheet:Phys0.ss/3[01]": { "strength": 0.25, "prompt": "hand-painted top-down river winding through green banks, painterly game map, detailed" },
+          "sheet:Phys0.ss/3[2-9]": { "prompt": "hand-painted top-down rocky snow-capped mountains, painterly game map, detailed" },
+          "sheet:Phys0.ss/4[0-7]": { "prompt": "hand-painted top-down rocky snow-capped mountains, painterly game map, detailed" },
+          "sheet:Phys0.ss/4[89]": { "prompt": "hand-painted top-down rolling brown hills, painterly game map, detailed" },
+          "sheet:Phys0.ss/5[0-9]": { "prompt": "hand-painted top-down rolling brown hills, painterly game map, detailed" },
+          "sheet:Phys0.ss/6[0-3]": { "prompt": "hand-painted top-down rolling brown hills, painterly game map, detailed" },
+          "sheet:Phys0.ss/6[4-9]": { "prompt": "hand-painted top-down dense forest, leafy and pine tree canopy, painterly game map, detailed" },
+          "sheet:Phys0.ss/7[0-9]": { "prompt": "hand-painted top-down dense forest, leafy and pine tree canopy, painterly game map, detailed" },
+          "sheet:Phys0.ss/149": { "prompt": "hand-painted top-down ploughed field furrows, painterly game map, detailed" },
+          "sheet:Phys0.ss/*": { "strength": 0.25, "prompt": "hand-painted top-down coastline, ocean water meeting green land, painterly game map, detailed" }
+        }
+      }
+    },
+    // Phys0 roads, resource/animal icons and markers: sprite treatment (no diffusion; it would repaint the icons)
+    "terrain-resource": {
+      "model": "ultrasharp", "context": "terrain", "pad": 8, "colorFix": 0.6, "crispBlend": 0, "minContextMatch": 0.6,
+      "dedither": null,
+      "vectorBase": { "weight": 0.6, "options": { "dither_squares": 0, "prune_redundant": 0 }, "outlineLock": { "dark": 0.3, "contrast": 0.25 } },
+      "alpha": { "mode": "vector", "blur": 0 }
+    },
+    "texture": {
+      "model": "remacri", "context": "wrap", "colorFix": 0.6, "crispBlend": 0,
+      "dedither": { "max_pair_distance": 0.25 }
+    },
+    // Small sprites (units, ships, colonies; <= 32 px): depixelized base (smooth shapes, exact colours, crisp dark
+    // outlines, edge-aware alpha) blended with ESRGAN texture. "weight" = share of the depixelized base.
+    "sprite": {
+      "model": "remacri", "context": "atlas", "pad": 6, "colorFix": 0.6, "crispBlend": 0,
+      "dedither": null,
+      "vectorBase": { "weight": 0.6, "options": { "dither_squares": 0, "prune_redundant": 0 }, "outlineLock": { "dark": 0.3, "contrast": 0.25 } },
+      "alpha": { "mode": "vector", "blur": 0 }
+    },
+    // Leader faces (Icons.ss 113-117): ESRGAN invents swirls in 16 px faces; lean more on the clean shapes.
+    "sprite-face": {
+      "model": "remacri", "context": "atlas", "pad": 6, "colorFix": 0.6, "crispBlend": 0,
+      "dedither": null,
+      "vectorBase": { "weight": 0.7, "options": { "dither_squares": 0, "prune_redundant": 0 }, "outlineLock": { "dark": 0.3, "contrast": 0.25 } },
+      "alpha": { "mode": "vector", "blur": 0 }
+    },
+    // Building.ss: larger, dithered roofs/walls; more ESRGAN texture, square windows (corner_run 1.5).
+    "sprite-building": {
+      "model": "remacri", "context": "atlas", "pad": 6, "colorFix": 0.6, "crispBlend": 0,
+      "dedither": null,
+      "vectorBase": { "weight": 0.4, "options": { "corner_run": 1.5, "dither_squares": 0, "prune_redundant": 0 }, "outlineLock": { "dark": 0.3, "contrast": 0.25 } },
+      // the original frames clip trees at the frame box; borderScallop turns those straight foliage cuts into
+      // leaf-shaped edges (rasterlib.border_scallop)
+      "alpha": { "mode": "vector", "blur": 0, "borderScallop": { "depth": 1.5, "period": 3.0 } }
+    },
+    // Soft shapes (clouds): depixelized silhouette, half-and-half colour blend, no outline lock.
+    "sprite-soft": {
+      "model": "remacri", "context": "atlas", "pad": 6, "colorFix": 0.6, "crispBlend": 0,
+      "dedither": null,
+      "vectorBase": { "weight": 0.5, "options": { "dither_squares": 0, "prune_redundant": 0 } },
+      "alpha": { "mode": "vector", "blur": 0 }
+    }
+  }
+}

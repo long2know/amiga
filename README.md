@@ -1,0 +1,238 @@
+# Sid Meier's Colonization (Amiga AGA) — .NET port
+
+An unofficial C# port of the Amiga AGA release of *Sid Meier's Colonization* (MicroProse, 1995).
+The game runs on .NET 10 without an emulator. It reads graphics, music, sound effects and text from
+**your own copy** of the game. See [port status and known differences](docs/PORTING.md).
+
+You can play it:
+- **on the desktop** (`src/Colonization.App`, Raylib): Windows, Linux x64 and macOS;
+- **in a browser** (`src/Colonization.Web`, ASP.NET Core): desktop browsers, phones and tablets with touch
+  controls; the game runs on the server and streams its picture and sound to the page.
+
+The game data is copyrighted and **not included**. Keep the archive, `assets/` and save files out of
+public repositories. The [filter shaders](src/Colonization.Web/wwwroot/js/filters/ATTRIBUTION.md)
+have their own licenses.
+
+## Quick start
+
+Put `Colonization_v1.1_AGA_0452.lha` in the repository root, install the .NET 10 SDK, then run:
+
+```sh
+dotnet run --project src/Colonization.Web
+```
+
+Open [localhost:5080](http://localhost:5080). **Original** uses the Amiga graphics.
+Choose **Settings → Display → Filtered** for real-time scaling, or **Enhanced (HD)** for
+the [locally generated HD pack](docs/ENHANCED.md). To use the optional hybrid pack, set
+`COLONIZATION_HDPACK` to its absolute directory before starting the server.
+
+## Docker (Linux AMD64)
+
+The [Web image workflow](https://github.com/long2know/colonization/actions/workflows/web.yml)
+tests pull requests and publishes `ghcr.io/long2know/colonization:latest` on `main`.
+The registry image contains **no game data**. From a directory containing your archive:
+
+```sh
+docker run --rm --name colonization -p 127.0.0.1:5080:8080 \
+  --mount type=bind,src="$PWD/Colonization_v1.1_AGA_0452.lha",dst=/data/Colonization_v1.1_AGA_0452.lha,readonly \
+  --mount type=volume,src=colonization-home,dst=/home/app \
+  ghcr.io/long2know/colonization:latest
+```
+
+For Enhanced graphics, add `--mount type=bind,src="$PWD/enhanced-pack-hybrid",dst=/data/enhanced-pack,readonly`
+before the image name. The named volume persists saves across container replacements.
+For a private, offline image with both local inputs bundled, use
+`dotnet publish src/Colonization.Web -c Release -r linux-x64 --no-self-contained -p:PublishProfile=LocalImage -t:PublishContainer`.
+Load it with `docker load -i artifacts/container/colonization-latest.tar`. Do not redistribute that archive.
+
+## Requirements
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (or newer).
+- The original data: **`Colonization_v1.1_AGA_0452.lha`** (the WHDLoad package of the Amiga AGA v1.1
+  release), or the `ColonizationAGA` folder extracted from it. Both hosts look for it in this order:
+  1. a path given on the command line (`--data <path>` or a positional argument; desktop only) or
+     `Colonization:DataPath` in the configuration (web only);
+  2. the `COLONIZATION_DATA` environment variable;
+  3. `Colonization_v1.1_AGA_0452.lha` or `ColonizationAGA/`, searched upwards from the current directory
+     and from the program's directory. Putting the archive in the repository root is enough.
+- Desktop: a graphics driver with OpenGL 3.3 (Raylib ships native libraries for win-x64/x86, linux-x64,
+  osx-x64/arm64).
+- Browser: any current browser (Chrome, Edge, Firefox, Safari).
+- Optional, for the browser end-to-end tests: Node.js 22+ and Chrome or Chromium.
+
+## Playing on the desktop
+
+```
+dotnet run --project src/Colonization.App
+dotnet run --project src/Colonization.App -- --fullscreen
+dotnet run --project src/Colonization.App -- /path/to/Colonization_v1.1_AGA_0452.lha
+dotnet run --project src/Colonization.App -- --help          # all options
+```
+
+**Controls** (as on the Amiga):
+- **Left mouse button**: select, click buttons, pick menu items and popup rows, drag goods and colonists.
+- **Right mouse button**: open the menu bar (hold and release over an item, or click the bar), and help
+  (Colonizopedia) on popups.
+- **Keypad digits** or the **cursor keys**: move the active unit; **Enter**: open the colony under the unit,
+  or end the turn when no unit is left to move.
+- Unit orders use the letter shown in the ORDERS menu, for example **Space** No Orders, **W** Wait,
+  **F** Fortify, **S** Sentry, **B** Build/Join Colony, **P** Plow/Clear Forest, **R** Road, **G** Go to,
+  **L**/**U** Load/Unload. **Z**/**X** zoom in/out, **C** centre the view, **Alt+letter** menu shortcuts,
+  **F1**/Help: help.
+- Host keys: **Alt+Enter** fullscreen, **Ctrl+M** mute, **F12** screenshot (into the working directory).
+- Mouse wheel: zooms the map and scrolls lists.
+
+**Touch screens and no keyboard**: `--touch` treats the (emulated) mouse as a finger — tap = click,
+long-press (0.5 s) = right click, drag = drag/pan; real multi-touch, including pinch-to-zoom, is used
+automatically where Raylib reports it. `--touch` or `--no-keyboard` also shows an **on-screen action bar**
+(the current screen's actions, e.g. OK/Cancel, the unit's orders, End of Turn, plus **Menu**) and a
+**choice panel** with large rows for every popup list, menu drop-down and save slot.
+
+**Scaling**: the authentic 320×200 picture is scaled to any window, portrait or landscape, HiDPI-aware,
+letterboxed and never distorted.
+- `--scaling auto` (default): whole-number scale when it fills ≥ 85 % of the window, else an aspect-correct
+  fit with *sharp-bilinear* filtering (crisp pixels, blended edges only);
+- `--scaling integer` (largest whole multiple) or `--scaling fit` (always fill);
+- `--aspect square|4:3|stretch` (4:3 shows the Amiga's slightly tall pixels);
+- `--scale n` / `--window-size WxH` set the initial window size; `--no-hidpi` ignores the monitor scale.
+
+**Audio**: `--no-audio`, `--mute`, `--volume`, `--music-volume`, `--sfx-volume` (0–100).
+
+**Saves** (Game → Save Game / Load Game): stored in `<application data>/Colonization/Saves`
+(`%APPDATA%\Colonization\Saves` on Windows, `~/.config/Colonization/Saves` on Linux and macOS), or in the
+folder given with `--saves DIR`. Files use the original names and binary format: `Colony00.sav`–`Colony07.sav`
+(manual slots), `Colony08.sav`/`Colony09.sav` (autosaves, when the Autosave game option is on) and
+`HallFame.dat`.
+
+More: [docs/HOST.md](docs/HOST.md).
+
+## Playing in a browser (desktop, phone, tablet)
+
+```
+dotnet run --project src/Colonization.Web                                     # http://0.0.0.0:5080
+dotnet run --project src/Colonization.Web --urls http://0.0.0.0:8080           # another port
+COLONIZATION_DATA=/path/Colonization_v1.1_AGA_0452.lha dotnet run --project src/Colonization.Web
+```
+
+Open `http://localhost:5080` on the same computer, or `http://<computer's LAN address>:5080` on a phone
+in the same network. The server holds the game data; the browser only receives pictures and sound.
+`GET /healthz` reports the server's state.
+
+**With a mouse and keyboard** the controls are the desktop ones above (right click works, the context
+menu is suppressed). The wheel scrolls, Ctrl+wheel or a trackpad pinch zooms, F11 toggles fullscreen.
+
+**On a phone or tablet** (any coarse-pointer device; force with `?controls=1` / `?controls=0`):
+- **Gestures** on the game picture: **tap** = left click; **long-press** (0.5 s) = right click (help, or the
+  unit's orders popup on the map); **drag** = drag goods and colonists, pan the map; **two-finger pinch** =
+  zoom the map.
+- **On-screen controls**, arranged automatically beside or below the game so that the game stays as large
+  as possible (every button ≥ 44 CSS px):
+  - **D-pad**: the eight directions (keypad digits, repeat while held); the centre is Enter.
+  - **Enter**, **Esc**, **Menu** (opens the menu bar) and **Help** (F1).
+  - **Context buttons** from the current screen: on the map Menu, Orders, the active unit's orders and
+    End of Turn; OK/Cancel in popups; Continue on woodcuts and reports; Close while the menu bar is open.
+  - **Choice panel**: popup rows, menu drop-downs (with a pager to switch menus), colony/Europe lists, save slots
+    and quick amounts for number fields appear as large, scrollable rows; tap one to pick it.
+  - **Toolbar**: hide/show the controls, keyboard (opens the on-screen keyboard; it also opens by itself when
+    the game asks for a name or number), 💾 saves, mute, fullscreen.
+- Landscape gives the largest picture; in fullscreen the page tries to lock landscape.
+- *Add to Home Screen* installs it as a full-screen app (needs HTTPS, see below).
+
+**Scaling** in the browser follows the desktop rules (integer scale when it fills ≥ 85 % of the space, 97 %
+on high-DPI phones, else sharp-bilinear fit; safe-area aware). Overrides: `?scaling=auto|integer|fit` and
+`?aspect=square|4:3|stretch`.
+
+**Widescreen.** In the Filtered and Enhanced displays the game widens to fill the window (up to 2.4:1): the map
+shows more of the world, other screens stay centred over a backdrop. ⚙ → Layout switches between Classic 320×200
+and Widescreen (`?layout=classic|wide`); on the desktop use `--widescreen` / `--classic`.
+
+**Saves** are kept on the server **per browser**: the page creates a random id stored in `localStorage`, and
+the game saves into `saves/clients/<hash of that id>/` under the server's application directory
+(configurable with `Colonization:SaveDirectory`). They survive reconnects and server restarts; folders unused for 180 days are
+removed. The 💾 dialog lists, downloads, deletes and uploads saves (to back them up or move them to another
+browser or to the desktop version — the files are the same). Clearing the site data loses access to them.
+A running game is not saved automatically unless the game's Autosave option is on.
+
+**HTTPS**: browsers only allow the AudioWorklet, service worker and PWA installation on `localhost` or
+HTTPS. Over plain HTTP on a LAN, audio still works through a fallback, but the page cannot be installed.
+For a real deployment put Kestrel (`--urls https://...` with a certificate) or a WebSocket-capable reverse
+proxy with TLS in front.
+
+Configuration, wire protocol and internals: [docs/WEB.md](docs/WEB.md).
+
+## Exporting the assets
+
+The extractor converts every asset of the archive into ordinary files (for viewing or other projects; the
+game itself does not need them):
+
+```
+dotnet run --project src/Colonization.Extract -- Colonization_v1.1_AGA_0452.lha assets [--no-music-render]
+```
+The input can also be an extracted `ColonizationAGA` folder; `--no-music-render` skips the WAV renders of
+the songs.
+
+| Folder | Contents |
+|---|---|
+| `graphics/screens` | 7 full screens (indexed PNG) |
+| `graphics/sprites` | 72 sheets: one PNG per frame, an atlas, and JSON with offsets/hot-spots |
+| `graphics/fonts`, `graphics/toolicons` | font strikes + glyph metrics; 36 tool icons |
+| `palettes` | Viceroy, AGA, Ccbkgd, Customiz (original + resolved), remap table |
+| `audio/music` | 23 songs: `.mod` (ProTracker), `.p41a` (original), `.wav` (rendered) |
+| `audio/sfx` | 23 effects as 8287 Hz WAV; `audio/catalog.json` maps game sound events |
+| `text` | all language files as UTF-8, parsed sections JSON, catalogs, manual/hints |
+| `data` | America map, world-generation cache |
+| `original`, `unpacked` | every file verbatim and RNC-decompressed |
+| `executable` | relocated flat image + hunk table |
+
+File formats: [docs/FORMATS.md](docs/FORMATS.md).
+
+## Tests
+
+```
+dotnet test                                     # Formats, Game (incl. UI playtests) and Web tests
+```
+Tests that need the original archive are skipped automatically when it cannot be found. Longer
+playtests: `PLAYTEST_TURNS=n` (human-like game) and `PLAYTEST_LONG=1` (250-turn AI games).
+
+Browser end-to-end tests (headless Chrome via `playwright-core`; `CHROME=` selects the browser):
+```
+dotnet run --project src/Colonization.Web --urls http://127.0.0.1:5080   # in another terminal (Development)
+cd tests/web-e2e && npm ci
+npm test                                        # JS unit tests (jitter buffer, gestures, layout)
+node e2e.mjs                                    # screenshots → artifacts/web-screenshots/
+```
+
+The desktop host also has a scriptable headless mode for automated UI tests
+(`--headless --script run.txt --screenshot-dir shots`, see [docs/HOST.md](docs/HOST.md)).
+
+## Project layout
+
+```
+src/Colonization.Formats   file formats: LHA, RNC ProPack, hunk loader, .pik/.ss/.pal/fonts/icons,
+                           P41A→ProTracker, ProTracker player, WAV/PNG writers, text, map data
+src/Colonization.Game      the port, platform independent: Engine (Surface, scenes, input, mixer,
+                           viewport/touch), Rules, State (incl. original save format), World, Logic
+                           (units, colonies, Europe, natives, combat, AI, politics, turn loop), Ui
+src/Colonization.App       desktop host (Raylib): window, scaling, input, audio, headless test mode
+src/Colonization.Web       browser host: ASP.NET Core sessions + WebSocket streaming, wwwroot client,
+                           per-browser saves, PWA
+src/Colonization.Extract   asset export CLI
+src/Colonization.Enhance   local HD pack builder
+tests/                     xUnit tests (Formats, Game, Web, Enhance) and browser tests
+analysis/                  hunk index, analysis seeds and port coverage report; raw output stays local
+tools/                     graphics pipelines, Ghidra scripts, coverage audit and publishing helpers
+docs/                      documentation (below)
+```
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/PORTING.md](docs/PORTING.md) | Port status, methodology, module→hunk map, deviations, coverage, verification, known limitations |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Code structure, conventions, host↔game contract, UI framework and game-flow glue |
+| [docs/HOST.md](docs/HOST.md) | Desktop host: options, scaling, input, audio mixer, headless scripts |
+| [docs/WEB.md](docs/WEB.md) | Browser host: running, configuration, saves, wire protocol, client, tests |
+| [docs/ENHANCED.md](docs/ENHANCED.md) | Display modes, HD pack generation and optional Windows/DOS artwork |
+| [docs/SAVEFORMAT.md](docs/SAVEFORMAT.md) | The original save file format (`ColonyNN.sav`) |
+| [docs/GLOBALS.md](docs/GLOBALS.md) | Named globals of the original executable |
+| [docs/FORMATS.md](docs/FORMATS.md) | Data file formats of the original game |

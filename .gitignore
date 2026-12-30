@@ -1,0 +1,45 @@
+# Local game data, saves and derived media
+*.lha
+*.iso
+*.sav
+*.sav.bak
+HallFame.dat
+/ColonizationAGA/
+/MPS/
+/CD/
+/assets/
+/artifacts/
+/enhanced-pack*/
+/enhance-scratch/
+/saves/
+/shots/
+/publish/
+*.safetensors
+*.pth
+*.onnx
+
+# Keep the written analysis, not the executable, disassembly or decompiler output.
+/analysis/*
+!/analysis/HUNKS.md
+!/analysis/PORT_COVERAGE.md
+!/analysis/hunkmap_seeds.txt
+
+# Build outputs and local tooling
+bin/
+obj/
+TestResults/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.vs/
+.idea/
+*.user
+*.suo
+*.pubxml.user
+.env
+.env.*
+*.pfx
+*.key
+*.log
+.DS_Store

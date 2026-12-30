@@ -1,0 +1,532 @@
+# Classification of functions not cited by address in src/** (read by tools/port_coverage.py).
+# addr<TAB>kind:category<TAB>justification; kind = replaced | equivalent | data | dead | gap
+10000	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+101c8	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10268	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1027e	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10592	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1060c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10620	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10654	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10676	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10690	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+106c0	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10778	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+107a4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1084c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10854	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+108d0	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+108d8	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+108e4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+108ec	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10914	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1091c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1095c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10990	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+109c4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+109cc	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10a18	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10a1c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10adc	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10be4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10e0c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10e54	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10e88	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+10f0c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1101c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1111e	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+111a8	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11214	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11436	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+114fc	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11666	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11694	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+116d8	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1172c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11744	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11750	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11768	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11798	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+117bc	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+117c4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+117d4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+117f8	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11806	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11828	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1182c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11994	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1199a	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+119a4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11b8c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11b90	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11bcc	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11c42	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11ca4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11cd4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11cdc	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11ed4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+11ed8	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12040	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12044	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+120d8	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+121b4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+121c4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12304	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12484	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12488	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1255c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12560	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+125bc	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+125ca	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+126fc	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12768	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+1277c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12c28	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12c84	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12c88	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12cb4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12db8	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12df8	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12e18	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12e58	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12e7c	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12ed4	replaced:amiga	SAS/C runtime (startup, stdio, printf, math, string, ctype) - replaced by the .NET BCL
+12ee8	replaced:amiga	CLI/Workbench argument parsing - replaced by the host entry point
+12eea	replaced:amiga	CLI/Workbench argument parsing - replaced by the host entry point
+12fb0	replaced:amiga	exec/dos/graphics/intuition library open/close - not needed on .NET
+12fbe	replaced:amiga	exec/dos/graphics/intuition library open/close - not needed on .NET
+1308e	replaced:amiga	exec/dos/graphics/intuition library open/close - not needed on .NET
+130d0	replaced:amiga	exec/dos/graphics/intuition library open/close - not needed on .NET
+13330	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13334	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13336	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13338	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+1333a	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13342	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13344	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13346	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13378	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+133ac	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13458	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+134c0	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13530	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13598	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+138ea	replaced:amiga	string/endian/memory helpers - replaced by BCL (BinaryPrimitives, Span, string)
+13978	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+1398c	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+139a0	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+139de	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13a26	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13a5a	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13a9c	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13ac8	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13b0e	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13b5e	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13b6e	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13b82	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13b96	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13ba8	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13c1e	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13c60	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13c96	replaced:amiga	AllocMem heap/memory manager - replaced by the .NET GC
+13ca0	replaced:gfx	screen/viewport/palette setup (graphics.library) - replaced by Surface/palette host
+13d60	replaced:gfx	screen/viewport/palette setup (graphics.library) - replaced by Surface/palette host
+14012	replaced:gfx	screen/viewport/palette setup (graphics.library) - replaced by Surface/palette host
+14048	replaced:gfx	screen/viewport/palette setup (graphics.library) - replaced by Surface/palette host
+1409e	replaced:gfx	screen/viewport/palette setup (graphics.library) - replaced by Surface/palette host
+141e4	replaced:gfx	screen/viewport/palette setup (graphics.library) - replaced by Surface/palette host
+1420a	replaced:gfx	screen/viewport/palette setup (graphics.library) - replaced by Surface/palette host
+14392	replaced:gfx	screen/viewport/palette setup (graphics.library) - replaced by Surface/palette host
+14530	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+1454a	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+145f6	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+14632	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+146ac	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+146ec	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+14720	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+14be6	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+14d66	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+14ff6	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+15002	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+1501e	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+15152	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+1526e	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+15300	replaced:gfx	sprite/blitter primitives and sprite file decoding - replaced by Formats sprite loaders and Surface
+15380	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+1548a	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+155a6	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+1579e	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+15830	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+158c2	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+1591c	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+159dc	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+15a1e	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+15b04	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+15b96	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+15cae	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+15d06	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+15d5e	replaced:fileio	file list / RNC unpacker / dos.library file IO - replaced by Formats and System.IO
+15e30	replaced:amiga	CIA timer / vertical blank wait - replaced by the host clock and frame loop
+15e50	replaced:amiga	CIA timer / vertical blank wait - replaced by the host clock and frame loop
+15edc	replaced:amiga	CIA timer / vertical blank wait - replaced by the host clock and frame loop
+15fb0	replaced:amiga	CIA timer / vertical blank wait - replaced by the host clock and frame loop
+15fb2	replaced:amiga	CIA timer / vertical blank wait - replaced by the host clock and frame loop
+15fd0	replaced:amiga	CIA timer / vertical blank wait - replaced by the host clock and frame loop
+15fd2	replaced:amiga	CIA timer / vertical blank wait - replaced by the host clock and frame loop
+15ff8	replaced:audio	Paula sound/music driver - replaced by the audio backend
+160be	replaced:audio	Paula sound/music driver - replaced by the audio backend
+16180	replaced:audio	Paula sound/music driver - replaced by the audio backend
+16644	replaced:audio	Paula sound/music driver - replaced by the audio backend
+16648	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+167da	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16856	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+168dc	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+168e2	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16a80	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16b4a	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16bc0	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16bec	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16c34	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16c6e	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16df0	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16e6a	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16e86	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16ebc	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16ec8	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16ee2	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16ef2	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16f06	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16f14	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16f4a	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16f56	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16f62	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+16f7a	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+1709a	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+170d0	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+170dc	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+170f4	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+17100	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+1718a	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+17198	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+1719c	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+171a0	replaced:amiga	Intuition window/screen/IDCMP event plumbing - replaced by the UI framework and host input
+171d8	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+17268	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+172dc	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+1732a	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+173a6	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+173de	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+17432	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+17498	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+174e6	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+178ac	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+178e0	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+17904	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+17934	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+1796a	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+179d6	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+179e8	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+17c12	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+17c42	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+17d2a	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+17fa0	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+17fd6	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+181ae	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+181da	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+182fe	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+18356	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+1838a	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+183e0	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+1856e	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+18574	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+186de	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+18b00	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+18fa0	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+18fce	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+19134	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+19400	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+194c8	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+1952e	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+19538	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+195b4	replaced:amiga	Intuition gadget/requester/input plumbing - replaced by the UI framework and host input
+1972e	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+197f8	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+1999e	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+199e6	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+19a94	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+19b0e	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+19b54	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+19cd8	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+19d9a	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+19d9c	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+19e0a	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+19f64	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+19f82	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+1a172	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+1a208	equivalent:ui	menu-bar builder internals - equivalent to Ui/Framework MenuBar/MenuContexts
+1a210	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1a316	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1a572	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1a5b2	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1a63e	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1a94a	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1a9e6	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1aa20	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1abaa	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1abd8	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1af0e	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1af3c	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1b65c	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1bb88	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1c184	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1ca8e	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1d054	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1d05a	equivalent:ui	popup/dialog internals (layout, hotkeys, scrolling) - equivalent to Ui/Framework Popup/PopupParser
+1d330	replaced:amiga	version-string stub (31-May-95)
+1daca	dead:ui	debug: draw tile info over the visible map; no callers
+1e3f6	equivalent:ui	Center View menu item - MapCommand.CenterView in MapScene
+1e44c	equivalent:ui	next-unit menu item (calls FUN_0001e278) - MapCommand.Wait/Activate in GameController.Commands
+1e482	equivalent:logic	OVERBOARD dump cargo - GameController.Commands DumpOverboard
+1e592	equivalent:logic	Sentry (orders=1) - MapCommand.Sentry -> GameSession.Sentry
+1eafa	equivalent:logic	EUROPENOTLEAVE return-to-Europe check - GameController.Commands / UnitMover
+1ee6e	equivalent:logic	'L' load cargo in colony (calls FUN_000381fe) - GameController.Commands LoadCargo
+1eecc	equivalent:logic	'U' unload cargo in colony (calls FUN_00037f94) - GameController.Commands UnloadCargo
+1f60c	equivalent:ui	Show Hidden Terrain (cycles terrain filter 0x77068) - MapScene.StartHiddenTerrain/UpdateHiddenTerrain (timed filter steps 0..3, wait, H replays 2..0)
+1f6d0	equivalent:ui	FINDCITY / NOCITY - MapCommand.FindColony in MapScene
+1f93e	equivalent:ui	COLONYOPTIONS - GameController.Commands ColonyReportOptions
+1faf4	equivalent:ui	SOUNDOPTIONS - GameController.Commands SoundOptions
+1fb90	equivalent:ui	PICKMUSIC/PICKINDIAN/PICKMILITARY/PICKINDEPENDENCE - GameController.Commands PickMusic
+1fd34	dead:ui	DEBUG options menu; no callers in the release build
+203f6	equivalent:ui	map mouse hit-test helper - MapScene pointer handling
+204f8	equivalent:ui	map mouse drag helper - MapScene pointer handling
+20568	equivalent:ui	map mouse helper - MapScene pointer handling
+207f6	equivalent:ui	map mouse scroll helper - MapScene pointer handling
+2087e	equivalent:ui	map mouse recentre helper - MapScene pointer handling
+20cf8	replaced:amiga	string table / text substitution helper - replaced by Formats text tables and C# strings
+20d1c	replaced:amiga	string table / text substitution helper - replaced by Formats text tables and C# strings
+20d4e	replaced:amiga	string table / text substitution helper - replaced by Formats text tables and C# strings
+20d60	dead:fileio	no callers in the original executable
+20dba	replaced:fileio	file helper - replaced by System.IO
+20df0	dead:fileio	no callers in the original executable
+20eda	equivalent:logic	map cell accessor (terrain/visibility/owner byte) - equivalent to World/WorldMap
+20f0c	equivalent:logic	map cell accessor (terrain/visibility/owner byte) - equivalent to World/WorldMap
+20f64	equivalent:logic	map cell accessor (terrain/visibility/owner byte) - equivalent to World/WorldMap
+20f8e	equivalent:logic	map cell accessor (terrain/visibility/owner byte) - equivalent to World/WorldMap
+20fa4	equivalent:logic	map cell accessor (terrain/visibility/owner byte) - equivalent to World/WorldMap
+20fcc	dead:logic	no callers in the original executable
+210da	equivalent:logic	map cell accessor (terrain/visibility/owner byte) - equivalent to World/WorldMap
+210f0	equivalent:logic	map cell accessor (terrain/visibility/owner byte) - equivalent to World/WorldMap
+214f2	replaced:gfx	view buffer helper - replaced by Surface
+21528	replaced:gfx	view buffer helper - replaced by Surface
+21586	replaced:gfx	view buffer helper - replaced by Surface
+215a0	replaced:gfx	map window blit/scroll helper - replaced by MapView rendering on Surface
+215a6	replaced:gfx	map window blit/scroll helper - replaced by MapView rendering on Surface
+21736	replaced:gfx	map window blit/scroll helper - replaced by MapView rendering on Surface
+21756	replaced:gfx	map window blit/scroll helper - replaced by MapView rendering on Surface
+218ee	replaced:gfx	map window blit/scroll helper - replaced by MapView rendering on Surface
+22452	replaced:fileio	terrain graphics loader - replaced by Formats
+2247a	replaced:fileio	terrain graphics loader - replaced by Formats
+227ba	replaced:gfx	text/rectangle drawing primitive - replaced by Surface/TextRenderer
+22b60	replaced:gfx	text/rectangle drawing primitive - replaced by Surface/TextRenderer
+22bb0	dead:gfx	no callers in the original executable
+22be8	replaced:gfx	text drawing primitive - replaced by Surface/TextRenderer
+22e00	replaced:gfx	map render/clip helper - replaced by MapView rendering on Surface
+22e52	replaced:gfx	map render/clip helper - replaced by MapView rendering on Surface
+22ede	replaced:gfx	map render/clip helper - replaced by MapView rendering on Surface
+22f90	replaced:gfx	map render/clip helper - replaced by MapView rendering on Surface
+22fac	dead:gfx	no callers in the original executable
+22fae	replaced:gfx	map render/clip helper - replaced by MapView rendering on Surface
+23220	replaced:gfx	map render/clip helper - replaced by MapView rendering on Surface
+23438	replaced:gfx	map render/clip helper - replaced by MapView rendering on Surface
+23536	replaced:gfx	map render/clip helper - replaced by MapView rendering on Surface
+23612	replaced:gfx	map render/clip helper - replaced by MapView rendering on Surface
+23a16	equivalent:logic	count units in a stack - UnitStacks
+23a3c	equivalent:logic	n-th unit of a stack - UnitStacks
+244a2	dead:logic	no callers in the original executable
+24a22	equivalent:logic	unit field accessor - equivalent to Logic/Units Unit properties
+24a42	equivalent:logic	unit field accessor - equivalent to Logic/Units Unit properties
+24a6c	equivalent:logic	unit field accessor - equivalent to Logic/Units Unit properties
+251e0	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+251f2	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+25214	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+25226	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+25238	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+2524a	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+2525c	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+2526e	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+252a4	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+252b6	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+252c8	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+252da	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+25320	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+2534e	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+253b2	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+253e2	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+25406	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+2541a	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+2542e	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+2549e	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+255ac	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+25648	replaced:amiga	string formatting helpers (strcat/itoa wrappers) - replaced by C# string formatting
+256ee	replaced:amiga	math helper - replaced by System.Math
+2577e	dead:amiga	no callers in the original executable
+26df8	replaced:amiga	tiny stub/helper - replaced by C#
+26dfe	replaced:amiga	tiny stub/helper - replaced by C#
+26eda	dead:amiga	no callers in the original executable
+26ee2	dead:amiga	no callers in the original executable
+26f2e	replaced:amiga	tiny stub/helper - replaced by C#
+26f4e	replaced:amiga	tiny stub/helper - replaced by C#
+26fb2	replaced:gfx	screen refresh helper - replaced by the scene renderer
+28598	dead:ui	debug tile-info text (hunk37_start) - DEBUG only
+2867e	dead:ui	DANGER debug popup - only shown with the DEBUG flag
+28720	replaced:amiga	empty stub
+28728	equivalent:logic	trade-route record accessor - equivalent to TradeRoute/TradeRouteEditor
+28752	equivalent:logic	trade-route record accessor - equivalent to TradeRoute/TradeRouteEditor
+28c9a	equivalent:logic	trade-route record accessor - equivalent to TradeRoute/TradeRouteEditor
+28e62	dead:logic	no callers in the original executable
+297c0	equivalent:ui	trade-route editor mouse helper - TradeRouteEditor
+29eb0	dead:amiga	no callers in the original executable
+29ee2	replaced:amiga	fatal error print/exit - replaced by .NET exceptions
+29fa0	replaced:gfx	popup save/restore background - replaced by the scene stack
+2a02e	replaced:gfx	popup save/restore background - replaced by the scene stack
+2a0f0	replaced:fileio	icon/shape loader - replaced by Formats
+2a110	replaced:fileio	icon/shape loader - replaced by Formats
+2a1c8	dead:amiga	free-memory debug display - debug only, not part of the game
+2a24e	dead:amiga	free-memory debug display - debug only, not part of the game
+2a272	dead:amiga	no callers in the original executable
+2a2d2	dead:amiga	free-memory debug display - debug only, not part of the game
+2a33e	dead:amiga	free-memory debug display - debug only, not part of the game
+2a340	dead:amiga	free-memory debug display - debug only, not part of the game
+2a562	dead:amiga	free-memory debug display - debug only, not part of the game
+2efae	dead:gfx	no callers in the original executable
+2eff0	replaced:gfx	palette fade helper - replaced by the scene renderer
+2faf8	replaced:amiga	mouse/clip state helper - replaced by host input
+2fb2c	replaced:amiga	mouse/clip state helper - replaced by host input
+2fc24	replaced:amiga	mouse/clip state helper - replaced by host input
+2fc4c	replaced:gfx	rectangle save/restore - replaced by the scene stack
+31cc0	dead:amiga	no callers in the original executable
+31d2e	replaced:amiga	theme/init stub - replaced by UI theme setup
+34c36	replaced:amiga	init stub
+34c40	replaced:amiga	init stub
+358c4	replaced:amiga	input helper - replaced by host input
+35ed8	replaced:amiga	input helper - replaced by host input
+35eda	replaced:amiga	input helper - replaced by host input
+35f80	replaced:amiga	empty stub
+35f82	dead:amiga	no callers in the original executable
+35f84	replaced:amiga	empty stub
+35fb0	dead:ui	no callers in the original executable
+35fb4	equivalent:ui	map cursor/view-centre/status-line helper - equivalent to MapScene/MapView
+35fb6	equivalent:ui	map cursor/view-centre/status-line helper - equivalent to MapScene/MapView
+35fb8	equivalent:ui	map cursor/view-centre/status-line helper - equivalent to MapScene/MapView
+35fe2	equivalent:ui	map cursor/view-centre/status-line helper - equivalent to MapScene/MapView
+36182	equivalent:ui	map cursor/view-centre/status-line helper - equivalent to MapScene/MapView
+362bc	equivalent:ui	map cursor/view-centre/status-line helper - equivalent to MapScene/MapView
+36334	equivalent:ui	map cursor/view-centre/status-line helper - equivalent to MapScene/MapView
+36356	equivalent:ui	map cursor/view-centre/status-line helper - equivalent to MapScene/MapView
+36372	equivalent:ui	map cursor/view-centre/status-line helper - equivalent to MapScene/MapView
+36394	equivalent:ui	map cursor/view-centre/status-line helper - equivalent to MapScene/MapView
+36544	equivalent:ui	status-line text - MapView status line
+36624	equivalent:ui	status-line text - MapView status line
+37b34	dead:logic	no callers in the original executable
+381fe	equivalent:logic	'L' load most valuable goods (price x min(stock,100), tools/muskets 1, horses >=102) - GameController.Commands LoadCargo
+38da0	replaced:gfx	render init helper - replaced by the scene renderer
+38dd4	replaced:gfx	render init helper - replaced by the scene renderer
+38dd8	replaced:gfx	render init helper - replaced by the scene renderer
+395a8	replaced:gfx	blit wrapper (masked/unmasked) - replaced by Surface
+396b8	dead:amiga	no callers in the original executable
+3c3a0	replaced:gfx	map buffer allocation/redraw - replaced by MapView
+3c3f2	replaced:gfx	map buffer allocation/redraw - replaced by MapView
+3c486	replaced:gfx	map buffer allocation/redraw - replaced by MapView
+3c7d2	replaced:gfx	map buffer allocation/redraw - replaced by MapView
+3dab2	equivalent:ui	nation adjective - ReportContext.NationAdjective
+3db2e	dead:ui	no callers in the original executable
+3dbd8	replaced:fileio	picture loader - Formats
+3dd2e	replaced:fileio	WOODPANL panel loader - Formats picture loading / woodcut screens
+3f4a0	equivalent:logic	event-flag test for once-per-game woodcuts - CombatEngine Woodcut
+403d0	replaced:amiga	empty stub
+40438	replaced:gfx	render helper - replaced by Surface
+40470	replaced:gfx	render helper - replaced by Surface
+404f4	dead:gfx	no callers in the original executable
+42d3c	equivalent:ui	Colonizopedia layout helper - equivalent to Ui/Screens/Pedia
+449f6	equivalent:ui	Colonizopedia layout helper - equivalent to Ui/Screens/Pedia
+44d3e	equivalent:ui	Colonizopedia layout helper - equivalent to Ui/Screens/Pedia
+4d32c	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+4d35a	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+4d374	dead:logic	no callers in the original executable
+4d47c	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+4d5fa	dead:logic	no callers in the original executable
+4d67c	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+4d70a	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+4da7c	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+4db1a	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+4ddc6	dead:logic	no callers in the original executable
+4e524	dead:logic	no callers in the original executable
+4e630	dead:logic	no callers in the original executable
+4e672	dead:logic	no callers in the original executable
+4e812	dead:logic	no callers in the original executable
+4e84c	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+4e8e8	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+4e922	dead:logic	no callers in the original executable
+4fa10	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+500ac	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+50154	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+501ae	equivalent:logic	colonist index within a colony stack - ColonyContext/UnitStacks
+50bb2	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+50bce	equivalent:logic	colony record accessor - equivalent to ColonyContext/Colony
+528dc	replaced:amiga	empty stub
+55c70	replaced:gfx	popup helper - replaced by the Popup framework
+562ca	dead:amiga	no callers in the original executable
+5b42a	dead:amiga	no callers in the original executable
+60e98	dead:gfx	no callers in the original executable
+60f12	replaced:gfx	render helper - replaced by Surface
+655e8	dead:ui	no callers in the original executable
+655ec	equivalent:ui	COLONY screen picture load + palette - ColonyRenderer
+6565e	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+657ae	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+658d0	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+65ae8	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+67382	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+67f2c	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+6815e	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+682e2	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+68304	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+68320	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+68340	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+6838e	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+69658	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+69716	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+6974e	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+6977a	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+6a528	equivalent:ui	HOWMUCH3 transfer amount prompt - ColonyScene/EuropeScene
+6aa48	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+6abb0	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+6af90	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+6b5a6	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+6c3be	equivalent:ui	colony screen draw/mouse/status helper - equivalent to ColonyScene/ColonyRenderer
+6d056	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6d06e	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6d11a	equivalent:ui	Europe recruit/train name formatting - EuropeScene
+6d292	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6d79a	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6dd0c	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6df68	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e20a	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e26a	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e270	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e2ba	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e314	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e330	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e350	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e4bc	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e4e8	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e5b0	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e608	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e660	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6e68c	dead:ui	no callers in the original executable
+6e956	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+6fc42	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+7014a	equivalent:ui	Europe dock unit description line - EuropeRenderer
+71abc	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+71b58	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+71b6c	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer
+72374	equivalent:ui	Europe screen draw/mouse/status helper - equivalent to EuropeScene/EuropeRenderer

@@ -1,0 +1,6 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.png binary
+# Preserve upstream formatting in the vendored libretro shaders.
+src/Colonization.Web/wwwroot/js/filters/shaders/*.glsl -whitespace
