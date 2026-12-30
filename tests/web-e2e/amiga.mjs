@@ -52,7 +52,7 @@ const folder = mkdtempSync(join(mount ?? tmpdir(), 'amiga-browser-'));
 try {
   const images = new Map([
     ['A500/Color.ADZ', gzipSync(bootDisk())],
-    ['A1200/Drive.hdz', gzipSync(hardDisk())],
+    ['A1200/Drive.hdz', gzipSync(Buffer.concat([hardDisk(), Buffer.from([13])]))],
     ['CD32/Blank.ChD', blankCd()],
   ]);
   for (const [name, bytes] of images) {

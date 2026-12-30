@@ -154,13 +154,15 @@ async function unpackGzip(file) {
   const size = new DataView(await file.slice(-4).arrayBuffer()).getUint32(0, true);
   if (!size || size > limit) throw new Error(`Choose a disk image that expands to at most ${limit / MiB} MiB.`);
   const bytes = await expand(file, size, 'gzip');
-  return new File([bytes], file.name.slice(0, -4) + (hard ? '.hdf' : '.adf'));
+  // Some conversions gzip the original ZIP rather than the HDF inside it.
+  const zip = hard && bytes.length >= 4 && new DataView(bytes.buffer).getUint32(0, true) === 0x04034b50;
+  return new File([bytes], file.name.slice(0, -4) + (zip ? '.zip' : hard ? '.hdf' : '.adf'));
 }
 
-async function hardfile(file) {
-  file = await unpackGzip(file);
+function hardfile(file) {
   if (file.size > maxHardfile) throw new Error('Choose a hard drive image no larger than 512 MiB.');
-  if (file.size < 1024 || file.size % 512) throw new Error('Expected an HDF with complete 512-byte sectors.');
+  if (file.size < 1024) throw new Error(`Only ${file.size} bytes of HDF data. Choose a bootable image with at least two sectors.`);
+  // PUAE uses the complete sectors and ignores a partial tail. Keep the image intact.
   return { type: 'hdf', file, disks: [] };
 }
 
@@ -183,6 +185,7 @@ async function cdImage(file) {
 
 export async function prepareMedia(selection) {
   let disks = Array.from(selection);
+  if (disks.length === 1 && /\.hdz$/i.test(disks[0].name)) disks[0] = await unpackGzip(disks[0]);
   if (disks.length === 1 && hardfileName.test(disks[0].name)) return hardfile(disks[0]);
   if (disks.length === 1 && /\.(iso|chd)$/i.test(disks[0].name)) return cdImage(disks[0]);
   if (disks.length === 1 && /\.zip$/i.test(disks[0].name)) {
@@ -197,7 +200,9 @@ export async function prepareMedia(selection) {
     }
     if (hdfs.length) {
       if (hdfs.length !== 1 || adfs.length) throw new Error('Extract the ZIP and select one bootable HDF or HDZ.');
-      return hardfile(await unzipDisk(file, hdfs[0]));
+      const disk = await unpackGzip(await unzipDisk(file, hdfs[0]));
+      if (/\.zip$/i.test(disk.name)) throw new Error('The HDZ contains another ZIP. Select that HDZ directly.');
+      return hardfile(disk);
     }
     if (adfs.length > maxDisks) throw new Error(`Choose up to ${maxDisks} floppy disks.`);
     disks = [];

@@ -36,6 +36,29 @@ test('decodes an HDF or HDZ directly or nested in a ZIP without a WHDLoad slave'
   await assert.rejects(detectMedia(new File([zip('a.hdf', 'b.hdf')], 'Game.zip')), /one bootable/);
 });
 
+test('preserves the full hardfile when the last sector is partial', async () => {
+  const disk = Buffer.alloc(128 * 1024 + 13, 0x5a);
+  disk.write('DOS\x01');
+  const hdz = gzipSync(disk);
+  for (const [name, bytes] of [['Game.hdf', disk], ['Game.hdz', hdz], ['Game.zip', zip(['Drive.HDZ', hdz])]]) {
+    const image = await prepareMedia([new File([bytes], name)]);
+    assert.equal(image.type, 'hdf');
+    assert.deepEqual(Buffer.from(await image.file.arrayBuffer()), disk);
+  }
+  await assert.rejects(detectMedia(new File([gzipSync(Buffer.alloc(511))], 'Short.hdz')), /511 bytes/);
+});
+
+test('opens an HDZ made from a ZIP through the same bounded disk checks', async () => {
+  const disk = Buffer.alloc(128 * 1024);
+  disk.write('DOS\x01');
+  const convert = (...entries) => new File([gzipSync(zip(...entries))], 'Converted.hdz');
+  const image = await prepareMedia([convert(['Folder/Drive.HDF', disk])]);
+  assert.equal(image.type, 'hdf');
+  assert.deepEqual(Buffer.from(await image.file.arrayBuffer()), disk);
+  await assert.rejects(detectMedia(convert('a.hdf', 'b.hdf')), /one bootable/);
+  await assert.rejects(detectMedia(convert(['nested.hdz', gzipSync(zip(['Drive.hdf', disk]))])), /another ZIP/);
+});
+
 test('mixes compressed ADZ and ADF floppies and rejects damaged gzip', async () => {
   const disk = Buffer.alloc(880 * 1024, 3);
   const compressed = gzipSync(disk);
