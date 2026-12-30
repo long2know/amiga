@@ -15,10 +15,12 @@
     <a href="../">Amiga library</a>
     <h1>Amiga emulator</h1>
     <p>Play your own disk or installed game. Files stay in this browser and are never uploaded.</p>
-    <label for="media">Amiga disk (.adf) or WHDLoad game (.zip)</label>
-    <input id="media" type="file" accept=".adf,.zip" aria-describedby="formats">
-    <p id="formats">Use a raw or extended ADF, or zip the installed folder with its
-      <code>.slave</code> and game data. An installer alone won’t work.</p>
+    <label for="media">Amiga disks (.adf) or game archive (.zip)</label>
+    <input id="media" type="file" multiple accept=".adf,.zip" aria-describedby="formats">
+    <p id="formats">Select ADFs together or choose one ZIP of disks. Change disks in
+      <strong>DF0</strong> while playing. For WHDLoad, use a ZIP with the installed
+      <code>.slave</code> and game data, not just the installer.</p>
+    <label id="bootChoice" hidden>Boot disk <select id="bootDisk"></select></label>
     <div class="options">
       <label>Machine
         <select id="model">
@@ -52,8 +54,15 @@
     <header>
       <a id="back" href="./">Back to launcher</a>
       <span id="name"></span>
+      <div id="drive" hidden>
+        <label for="disk">DF0:</label>
+        <select id="disk" aria-label="Change disk in DF0" disabled></select>
+        <button id="insert" disabled>Insert ADF…</button>
+        <input id="extra" type="file" accept=".adf" hidden>
+      </div>
       <button id="reset" disabled>Reset</button>
     </header>
+    <output id="diskStatus" role="status"></output>
     <div id="player"></div>
     <p id="failure" role="alert" hidden></p>
   </section>

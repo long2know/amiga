@@ -4,9 +4,15 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Populous.Game/Populous.Game.csproj" />
     <PackageReference Include="Raylib-cs" Version="8.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Colonization.App/Rendering/FilterPipeline.cs" Link="Rendering/FilterPipeline.cs" />
+    <Compile Include="../Colonization.App/Rendering/FilterPresets.cs" Link="Rendering/FilterPresets.cs" />
+    <EmbeddedResource Include="../Colonization.Web/wwwroot/js/filters/shaders/*.glsl" LogicalName="filters/%(Filename).glsl" />
   </ItemGroup>
 </Project>

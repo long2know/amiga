@@ -131,8 +131,8 @@ internal static class PopulousEndpoints
         idle.CancelAfter(timeout);
         var ct = idle.Token;
         var input = new byte[1024];
-        var screen = new uint[320 * 200];
-        var frame = new byte[screen.Length * 4];
+        int frameScale = 1;
+        var frame = new byte[320 * 200 * 4];
         Board? board = null;
         if (guest)
         {
@@ -158,7 +158,12 @@ internal static class PopulousEndpoints
                 if (cmd == null) continue;
                 idle.CancelAfter(timeout);
                 changed = true;
-                if (cmd.Action == "start" && !guest && board == null && (uint)cmd.X < 495)
+                if (cmd.Action == "display")
+                {
+                    // A presentation choice belongs to this socket, not to the shared game or save.
+                    frameScale = cmd.X == Renderer.SpriteScale ? Renderer.SpriteScale : 1;
+                }
+                else if (cmd.Action == "start" && !guest && board == null && (uint)cmd.X < 495)
                 {
                     board = new Board();
                     board.Begin(cmd.X, data, cmd.Options);
@@ -230,6 +235,8 @@ internal static class PopulousEndpoints
             }
             if (board == null) continue;
             var game = board.Game;
+            int frameBytes = 320 * 200 * 4 * frameScale * frameScale;
+            if (frame.Length < frameBytes) frame = new byte[frameBytes];
             byte[] state;
             lock (room)
             {
@@ -239,9 +246,10 @@ internal static class PopulousEndpoints
                 if (!changed && (paused || game.Winner >= 0)) continue;
                 if (!guest && !paused && game.Winner < 0)
                     for (int i = 0; i < room.Speed; i++) game.Tick();
-                renderer.Draw(board, screen);
+                renderer.Draw(board, MemoryMarshal.Cast<byte, uint>(frame.AsSpan(0, frameBytes)), frameScale > 1);
                 state = JsonSerializer.SerializeToUtf8Bytes(new
                 {
+                    frameScale,
                     game.World,
                     game.Winner,
                     game.NextWorld,
@@ -270,9 +278,8 @@ internal static class PopulousEndpoints
                 }, Json);
                 room.Messages[board.Side] = "";
             }
-            MemoryMarshal.AsBytes(screen.AsSpan()).CopyTo(frame);
             await socket.SendAsync(state, WebSocketMessageType.Text, true, ct);
-            await socket.SendAsync(frame, WebSocketMessageType.Binary, true, ct);
+            await socket.SendAsync(frame.AsMemory(0, frameBytes), WebSocketMessageType.Binary, true, ct);
             notice = "";
         }
     }

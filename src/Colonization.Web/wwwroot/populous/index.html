@@ -12,9 +12,11 @@
 <body>
   <main>
     <nav><a href="../">Amiga library</a> <strong>Populous</strong>
+      <button id="btn-settings" aria-haspopup="dialog">Display</button>
       <button id="sound">Sound on</button><button id="fullscreen">Full screen</button></nav>
+    <small id="display-alert" role="status" hidden></small>
     <section id="setup">
-      <canvas id="title" width="320" height="200" hidden></canvas>
+      <div class="stage"><canvas id="title" width="320" height="200" hidden></canvas></div>
       <form hidden>
         <h2>World to conquer</h2>
         <label>Battle <input id="world" type="number" min="0" max="494" value="0" required></label>
@@ -54,7 +56,10 @@
         <input id="chat" placeholder="Message opponent (Enter)" maxlength="128">
       </div>
       <div id="layout">
-        <canvas id="screen" width="320" height="200" tabindex="0" aria-label="Populous world"></canvas>
+        <div class="stage">
+          <canvas id="screen" width="320" height="200" tabindex="0" aria-label="Populous world"></canvas>
+          <span id="pointer" aria-hidden="true" hidden></span>
+        </div>
         <aside>
           <div id="powers"></div>
           <div id="orders"></div>
@@ -66,8 +71,31 @@
       <small>Click the minimap to travel. Left click uses your tool, right click lowers land. Arrows pan, Space pauses.</small>
     </section>
     <output id="status" role="status">Loading worlds…</output>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Display</h2>
+      <fieldset>
+        <legend>Graphics</legend>
+        <label><input type="radio" name="display-mode" value="original"> Original</label>
+        <label><input type="radio" name="display-mode" value="filtered"> Filtered</label>
+        <label><input type="radio" name="display-mode" value="enhanced"> Enhanced (3× sprites)</label>
+      </fieldset>
+      <small id="sprite-info" hidden>Enlarges individual Populous tiles and sprites before drawing the world at 960×600. Title and portrait stay original.</small>
+      <div id="filter-settings" hidden>
+        <label>Filter <select id="settings-filter"></select></label>
+        <label>xBRZ scale <select id="settings-scale"><option value="0">Auto (window size)</option></select></label>
+        <label><input id="settings-crt" type="checkbox"> CRT scanlines on top</label>
+      </div>
+      <fieldset>
+        <legend>Scaling</legend>
+        <label><input type="radio" name="display-scaling" value="auto"> Auto</label>
+        <label><input type="radio" name="display-scaling" value="fit"> Fit window</label>
+        <label><input type="radio" name="display-scaling" value="integer"> Integer</label>
+      </fieldset>
+      <small class="status" role="status"></small>
+      <button id="settings-close">Close</button>
+    </dialog>
     <dialog id="result">
-      <canvas width="320" height="200"></canvas>
+      <div class="stage"><canvas width="320" height="200"></canvas></div>
       <h2></h2><p></p><button id="next"></button><button id="menu">World selection</button>
     </dialog>
   </main>

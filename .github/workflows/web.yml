@@ -25,7 +25,7 @@ jobs:
           node-version: 22
       - run: npm test
         working-directory: tests/web-e2e
-      - name: Boot synthetic ADF and WHDLoad media without game data
+      - name: Verify ADF boot, DF0 disk changes and WHDLoad without game data
         run: |
           npm ci --prefix tests/web-e2e --ignore-scripts
           BASE_URL=/amiga dotnet run --no-build -c Release --project src/Colonization.Web --no-launch-profile --urls http://127.0.0.1:5080 &

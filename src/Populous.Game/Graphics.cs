@@ -1,6 +1,46 @@
 namespace Populous.Game;
 
-public sealed record Sprite(int Width, int Height, uint[] Pixels);
+public sealed record Sprite(int Width, int Height, uint[] Pixels)
+{
+    // Scale3x compares palette entries, including transparent zero (distinct from opaque
+    // black). Adjacent ground tiles must retain their exact masks or gaps open at seams.
+    internal Sprite Scale3x(bool keepMask = false)
+    {
+        int stride = Width * 3;
+        var result = new uint[stride * Height * 3];
+        for (int y = 0; y < Height; y++)
+        {
+            int row = y * Width, above = Math.Max(0, y - 1) * Width, below = Math.Min(Height - 1, y + 1) * Width;
+            for (int x = 0; x < Width; x++)
+            {
+                uint e = Pixels[row + x];
+                if (keepMask && e == 0) continue;
+                int left = Math.Max(x - 1, 0), right = Math.Min(x + 1, Width - 1);
+                uint a = Pixels[above + left], b = Pixels[above + x], c = Pixels[above + right];
+                uint d = Pixels[row + left], f = Pixels[row + right];
+                uint g = Pixels[below + left], h = Pixels[below + x], i = Pixels[below + right];
+                bool edge = b != h && d != f;
+                bool nw = edge && d == b && (!keepMask || b != 0);
+                bool ne = edge && b == f && (!keepMask || b != 0);
+                bool sw = edge && d == h && (!keepMask || h != 0);
+                bool se = edge && h == f && (!keepMask || h != 0);
+                int p = 3 * (y * stride + x);
+                result[p] = nw ? d : e;
+                result[p + 1] = (nw && e != c || ne && e != a) ? b : e;
+                result[p + 2] = ne ? f : e;
+                p += stride;
+                result[p] = (nw && e != g || sw && e != a) ? d : e;
+                result[p + 1] = e;
+                result[p + 2] = (ne && e != i || se && e != c) ? f : e;
+                p += stride;
+                result[p] = sw ? d : e;
+                result[p + 1] = (sw && e != i || se && e != g) ? h : e;
+                result[p + 2] = se ? f : e;
+            }
+        }
+        return new Sprite(stride, Height * 3, result);
+    }
+}
 
 public sealed class Graphics
 {
@@ -29,6 +69,15 @@ public sealed class Graphics
         Small = Frames(small, 0, 13, 32, 32, 2);
         Font = Frames(font, 0, 110, 8, 8, 1); // ASCII minus 32
         Background = Screen(background, Palette);
+    }
+
+    internal Graphics(Graphics source)
+    {
+        Land = source.Land.Select((s, n) => s.Scale3x(keepMask: n <= 32 || n is 53 or 66)).ToArray();
+        Sprites = source.Sprites.Select((s, n) => s.Scale3x(keepMask: n is 76 or 77)).ToArray();
+        Small = source.Small.Select(s => s.Scale3x()).ToArray();
+        Font = source.Font.Select(s => s.Scale3x()).ToArray();
+        Background = source.Background.Scale3x();
     }
 
     public static Sprite Title(byte[] load) => Picture(load, 32);

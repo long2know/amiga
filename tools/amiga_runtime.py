@@ -22,7 +22,9 @@ AMIGA = rb"""    async mountAmiga(data) {
         const name = this.getBaseFileName(true);
         // Blob URLs and download endpoints may lack the extension PUAE needs.
         if (!/\.zip$/i.test(name) && this.compression.isCompressed(data) !== "zip") {
-            this.fileName = /\.adf$/i.test(name) ? name : "disk.adf";
+            // The floppy build predates EmulatorJS's setupCoreSettingFile callback.
+            manager.writeFile("/home/web_user/retroarch/userdata/config/PUAE/PUAE.opt", this.getCoreSettings());
+            this.fileName = /\.(adf|m3u)$/i.test(name) ? name : "disk.adf";
             manager.writeFile("/" + this.fileName, data);
             return;
         }
@@ -82,8 +84,8 @@ def download(url, digest):
     return data
 
 
-def package(name, digest):
-    url = f"https://registry.npmjs.org/@emulatorjs/{name}/-/{name}-{VERSION}.tgz"
+def package(name, version, digest):
+    url = f"https://registry.npmjs.org/@emulatorjs/{name}/-/{name}-{version}.tgz"
     return tarfile.open(fileobj=io.BytesIO(download(url, digest)), mode="r:gz")
 
 
@@ -92,6 +94,10 @@ def bundle(app):
     scripts = ("emulator", "nipplejs", "shaders", "storage", "gamepad", "GameManager", "socket.io.min", "compression")
     source = b"\n;\n".join(app.extractfile(f"package/data/src/{s}.js").read() for s in scripts)
 
+    # The hidden disk menu otherwise tries to select a playlist entry before
+    # EmulatorJS has initialized its settings. Our DF0 control owns disk swaps.
+    source = source.replace(b"if (this.gameManager.getDiskCount() > 1) {",
+                            b"if (this.config.buttonOpts.diskButton.visible !== false && this.gameManager.getDiskCount() > 1) {")
     start = source.index(b"    downloadRom() {")
     source = source[:start] + AMIGA + source[start:]
     start = source.index(b'                if (["arcade", "mame"].includes(this.getCore(true)))')
@@ -116,16 +122,22 @@ def bundle(app):
 
 def main():
     files = {"NOTICE.txt": Path(__file__).with_suffix(".NOTICE.txt").read_bytes()}
-    with package("emulatorjs", "8033a18a3398cae5efd7a4c12a633b10672435977290959633d671365b589639") as app:
+    with package("emulatorjs", VERSION, "8033a18a3398cae5efd7a4c12a633b10672435977290959633d671365b589639") as app:
         files["LICENSE.txt"] = app.extractfile("package/LICENSE").read()
         for name in ("loader.js", "version.json", "compression/extract7z.js", "compression/extractzip.js"):
             files[name] = app.extractfile("package/data/" + name).read()
         files["emulator.min.css"] = app.extractfile("package/data/emulator.css").read()
         files["emulator.min.js"] = bundle(app)
 
-    with package("core-puae", "ed5c8159c5a6a989c56ca9d121dc33decda1cd6517e9683dbe760b9e2df921c7") as core:
-        for name in ("puae-wasm.data", "puae-legacy-wasm.data", "reports/puae.json"):
-            files["cores/" + name] = core.extractfile("package/" + name).read()
+    # 4.2.2/3 trap in floppy_close_redirect on disk eject. 4.2.1 handles
+    # floppies correctly but does not boot the WHDLoad filesystem reliably.
+    for version, folder, digest in (
+        (VERSION, "cores/", "ed5c8159c5a6a989c56ca9d121dc33decda1cd6517e9683dbe760b9e2df921c7"),
+        ("4.2.1", "floppy/", "c0880daba4745487f35c9652b6c43ac4a302d12ce822f3cc6b9ea9c02881afb1"),
+    ):
+        with package("core-puae", version, digest) as core:
+            for name in ("puae-wasm.data", "puae-legacy-wasm.data", "reports/puae.json"):
+                files[folder + name] = core.extractfile("package/" + name).read()
 
     # Upstream ships its helper ZIP as an xxd -i array (retrodep/WHDLoad_cmaker.sh).
     helper = download(f"{PUAE}/retrodep/WHDLoad_files.zip.c", "63ebf968e33f322d77005d8a8bd732f2474591e023f91bcb516fc48111298e24")

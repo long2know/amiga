@@ -1,5 +1,6 @@
 const maxZip = 128 * 1024 * 1024;
-const invalidZip = () => { throw new Error('The ZIP is damaged or incomplete. Choose a valid WHDLoad ZIP.'); };
+export const maxDisks = 20; // PUAE's DC_MAX_SIZE
+const invalidZip = () => { throw new Error('The ZIP is damaged or incomplete. Choose a valid disk or WHDLoad ZIP.'); };
 
 async function checkAdf(file) {
   const maxTracks = 166; // PUAE supports up to 83 double-sided cylinders.
@@ -30,7 +31,7 @@ async function checkAdf(file) {
   if (!bytes || end + bytes !== file.size) invalid();
 }
 
-// Inspect the directory without unpacking or rewriting the ZIP passed to the runtime.
+// Keep WHDLoad archives intact. Only unpack ADFs when the ZIP is a floppy set.
 function zipFiles(buffer) {
   const view = new DataView(buffer);
   const word = offset => view.getUint16(offset, true);
@@ -65,9 +66,12 @@ function zipFiles(buffer) {
     if (total > maxZip) throw new Error('Choose a ZIP that expands to at most 128 MiB.');
     const name = text.decode(new Uint8Array(buffer, offset + 46, length));
     if (name !== text.decode(new Uint8Array(buffer, local + 30, length))) invalidZip();
-    const path = name.toLowerCase().replaceAll('\\', '/').replace(/^(\.\/)+/, '');
+    const path = name.replaceAll('\\', '/').replace(/^(\.\/)+/, '');
     if (path.startsWith('/') || path.includes('\0') || path.split('/').includes('..')) invalidZip();
-    if (size && !path.endsWith('/') && !/(^|\/)(\.|__macosx\/)/.test(path)) files.push(path);
+    if (size && !path.endsWith('/') && !/(^|\/)(\.|__macosx\/)/i.test(path)) {
+      const start = local + 30 + length + word(local + 28);
+      files.push({ path, start, compressed, size, method: word(offset + 10), crc: dword(offset + 16) });
+    }
     offset = next;
   }
   if (offset !== end) invalidZip();
@@ -83,10 +87,7 @@ function checkInstall(files) {
     else if (name.startsWith('install')) installers.add(dir);
     else if (!/^(read[ ._-]?me|manual|history)|\.(info|txt|doc|guide|islave|imager|nfo)$/.test(name)) payloads.push(path);
   }
-  if (!dirs.size) {
-    if (files.some(path => path.endsWith('.adf'))) throw new Error('Extract the ADF and select it directly.');
-    throw new Error('No WHDLoad .slave found. Choose a ZIP of the installed game, not its installer.');
-  }
+  if (!dirs.size) throw new Error('No WHDLoad .slave or ADF found. Choose an installed game or floppy disks.');
   // Installer packs can contain both a slave and helper programs, but no installed game data.
   for (const path of payloads) {
     let dir = '';
@@ -98,15 +99,59 @@ function checkInstall(files) {
   throw new Error('This looks like a WHDLoad installer or an incomplete install. Zip the installed folder with its game data.');
 }
 
-export async function detectMedia(file) {
-  if (/\.adf$/i.test(file.name)) {
-    await checkAdf(file);
-    return 'adf';
+async function unzipDisk(buffer, entry) {
+  const { path, start, compressed, size, method, crc } = entry;
+  if (size > 12 * 1024 * 1024) throw new Error('The archived ADF is too large.');
+  const input = new Blob([new Uint8Array(buffer, start, compressed)]);
+  let stream = input.stream();
+  if (method === 8) {
+    if (!globalThis.DecompressionStream) throw new Error('Extract the ADF files and select them together.');
+    stream = stream.pipeThrough(new DecompressionStream('deflate-raw'));
   }
-  if (!/\.zip$/i.test(file.name)) throw new Error('Choose an ADF disk (.adf) or an installed WHDLoad game (.zip).');
-  if (file.size > maxZip) throw new Error('Choose a ZIP no larger than 128 MiB.');
-  checkInstall(zipFiles(await file.arrayBuffer()));
-  return 'zip';
+  const bytes = new Uint8Array(size);
+  let pos = 0;
+  const reader = stream.getReader();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (pos + value.length > size) {
+      await reader.cancel();
+      invalidZip();
+    }
+    bytes.set(value, pos);
+    pos += value.length;
+  }
+  let sum = -1;
+  for (const byte of bytes) {
+    sum ^= byte;
+    for (let i = 0; i < 8; i++) sum = (sum >>> 1) ^ ((sum & 1) ? 0xedb88320 : 0);
+  }
+  if (pos !== size || (~sum >>> 0) !== crc) invalidZip();
+  return new File([bytes], path);
+}
+
+export async function prepareMedia(selection) {
+  let disks = Array.from(selection);
+  if (disks.length === 1 && /\.zip$/i.test(disks[0].name)) {
+    const [file] = disks;
+    if (file.size > maxZip) throw new Error('Choose a ZIP no larger than 128 MiB.');
+    const buffer = await file.arrayBuffer();
+    const entries = zipFiles(buffer);
+    const adfs = entries.filter(e => /\.adf$/i.test(e.path));
+    if (!adfs.length || entries.some(e => /\.slave$/i.test(e.path))) {
+      checkInstall(entries.map(e => e.path.toLowerCase()));
+      return { type: 'zip', file, disks: [] };
+    }
+    if (adfs.length > maxDisks) throw new Error(`Choose up to ${maxDisks} floppy disks.`);
+    disks = [];
+    for (const entry of adfs) disks.push(await unzipDisk(buffer, entry));
+  }
+  if (!disks.length || disks.some(file => !/\.adf$/i.test(file.name)))
+    throw new Error('Choose ADF disks together, or one ZIP of ADFs or a WHDLoad game.');
+  if (disks.length > maxDisks) throw new Error(`Choose up to ${maxDisks} floppy disks.`);
+  for (const disk of disks) await checkAdf(disk);
+  disks.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }));
+  return { type: 'adf', file: disks[0], disks };
 }
 
 export function kickstartName(file, model) {

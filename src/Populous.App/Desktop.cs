@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Text.Json;
+using Colonization.App.Rendering;
 using Populous.Game;
 using Raylib_cs;
 using static Raylib_cs.Raylib;
@@ -18,7 +19,7 @@ internal sealed class Desktop(GameData data, Sounds sounds)
     private readonly Victory victory = new(data);
     private readonly Queue<int> phrase = new();
     private string word = "";
-    private readonly uint[] pixels = new uint[320 * 200];
+    private readonly uint[] pixels = new uint[320 * 200 * Renderer.SpriteScale * Renderer.SpriteScale];
     private Board board = new();
     private Screen screen;
     private int world;
@@ -28,11 +29,35 @@ internal sealed class Desktop(GameData data, Sounds sounds)
     private Vector2 mouse;
     private bool click;
 
-    public void Run()
+    private static Texture2D CreateScreen(int scale)
     {
-        var image = GenImageColor(320, 200, Color.Black);
+        var image = GenImageColor(320 * scale, 200 * scale, Color.Black);
         var texture = LoadTextureFromImage(image);
         UnloadImage(image);
+        return texture;
+    }
+
+    public void Run(FilterSetting setting, bool enhanced)
+    {
+        var original = CreateScreen(1);
+        var enlarged = CreateScreen(Renderer.SpriteScale);
+        FilterPipeline? filter = null;
+        void ChangeFilter(FilterSetting next)
+        {
+            filter?.Dispose();
+            filter = null;
+            setting = next;
+            SetTextureFilter(original, TextureFilter.Point);
+            if (next.IsNone) return;
+            try { filter = FilterPipeline.Create(next); }
+            catch (Exception e) when (e is InvalidOperationException or IOException)
+            {
+                Console.Error.WriteLine($"Filter {next} unavailable: {e.Message}");
+                message = $"Filter {next} unavailable; using original pixels";
+                messageUntil = GetTime() + 3;
+            }
+        }
+        ChangeFilter(setting);
         sounds.Play("intro0");
         try
         {
@@ -50,45 +75,68 @@ internal sealed class Desktop(GameData data, Sounds sounds)
                     input = "";
                 }
                 if (IsKeyPressed(KeyboardKey.F9)) SaveOrLoad(load: true);
+                if (IsKeyPressed(KeyboardKey.F10))
+                {
+                    enhanced = !enhanced;
+                    ChangeFilter(FilterSetting.None);
+                }
+                if (IsKeyPressed(KeyboardKey.F11))
+                {
+                    enhanced = false;
+                    ChangeFilter(FilterPresets.Next(setting));
+                }
                 sounds.Update(screen is Screen.Title or Screen.Select);
-                BeginDrawing();
-                ClearBackground(Color.Black);
-                BeginMode2D(new Camera2D { Offset = offset, Zoom = zoom });
-                DrawRectangle(0, 600, 960, 144, new Color(22, 26, 36, 255));
+                bool large = enhanced && screen == Screen.Play;
+                var texture = large ? enlarged : original;
                 switch (screen)
                 {
-                    case Screen.Title:
-                        title.Pixels.CopyTo(pixels, 0);
-                        Center("POPULOUS   /   CONQUEST", 628);
-                        if (Button(320, 670, 320, "Enter   Choose world") || Continue())
-                            screen = Screen.Select;
-                        break;
-                    case Screen.Select:
-                        portrait.Pixels.CopyTo(pixels, 0);
-                        SelectWorld();
-                        break;
-                    case Screen.Play:
-                        Play();
-                        renderer.Draw(board, pixels);
-                        break;
+                    case Screen.Title: title.Pixels.CopyTo(pixels, 0); break;
+                    case Screen.Select: portrait.Pixels.CopyTo(pixels, 0); break;
+                    case Screen.Play: renderer.Draw(board, pixels, large); break;
                     case Screen.Result:
-                        var game = board.Game;
                         if (!sounds.Playing(word) && phrase.TryDequeue(out int clip))
                         {
                             word = $"word{clip}";
                             sounds.Play(word);
                         }
                         victory.Draw(pixels, sounds.Playing(word) ? (int)(GetTime() / .08) : 0,
-                            game.World == 494 && phrase.Count == 0 && game.Winner == 0);
+                            board.Game.World == 494 && phrase.Count == 0 && board.Game.Winner == 0);
+                        break;
+                }
+                UpdateTexture<uint>(texture, pixels.AsSpan(0, texture.Width * texture.Height));
+                var dest = new Rectangle(offset.X, offset.Y, 960 * zoom, 600 * zoom);
+                var dpi = new Vector2((float)GetRenderWidth() / GetScreenWidth(), (float)GetRenderHeight() / GetScreenHeight());
+                var physical = new Rectangle(dest.X * dpi.X, dest.Y * dpi.Y, dest.Width * dpi.X, dest.Height * dpi.Y);
+                filter?.Prepare(texture, physical);
+                BeginDrawing();
+                ClearBackground(Color.Black);
+                if (filter != null) filter.Draw(texture, physical, dpi);
+                else DrawTexturePro(texture, new Rectangle(0, 0, texture.Width, texture.Height), dest, Vector2.Zero, 0, Color.White);
+                BeginMode2D(new Camera2D { Offset = offset, Zoom = zoom });
+                DrawRectangle(0, 600, 960, 144, new Color(22, 26, 36, 255));
+                switch (screen)
+                {
+                    case Screen.Title:
+                        Center("POPULOUS   /   CONQUEST", 628);
+                        if (Button(320, 670, 320, "Enter   Choose world") || Continue())
+                            screen = Screen.Select;
+                        break;
+                    case Screen.Select:
+                        SelectWorld();
+                        break;
+                    case Screen.Play:
+                        Play();
+                        break;
+                    case Screen.Result:
+                        var game = board.Game;
                         Center($"{(game.Winner == 0 ? "VICTORY" : "DEFEAT")}    {data.Worlds[game.World]}    Score {game.Score}", 622);
                         if (Button(250, 664, 460, $"Enter   {(game.Winner == 0 ? "Next" : "Retry")}   {data.Worlds[world]}") || Continue())
                             Start();
                         break;
                 }
-                UpdateTexture<uint>(texture, pixels);
-                DrawTextureEx(texture, Vector2.Zero, 0, 3, Color.White);
                 string escape = screen == Screen.Title ? "Quit" : screen == Screen.Play ? "Pause menu" : "Back";
-                string hint = $"F2 Sound {(sounds.Muted ? "off" : "on")}     F9 Load     Esc {escape}";
+                string mode = enhanced ? "Enhanced" : filter?.Setting.ToString() ?? "Original";
+                string hint = $"F2 Sound {(sounds.Muted ? "off" : "on")}    F9 Load    F10 Enhanced    F11 Filters: {mode}    Esc {escape}";
                 if (screen == Screen.Play && !paused && mouse is { X: >= 0 and < 960, Y: >= 644 and < 674 })
                 {
                     string tool = Board.Tools[(int)mouse.X / 96];
@@ -102,7 +150,9 @@ internal sealed class Desktop(GameData data, Sounds sounds)
         }
         finally
         {
-            UnloadTexture(texture);
+            filter?.Dispose();
+            UnloadTexture(enlarged);
+            UnloadTexture(original);
         }
     }
 

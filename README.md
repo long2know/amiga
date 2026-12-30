@@ -91,10 +91,18 @@ Load it with `docker load -i artifacts/container/amiga-latest.tar`. Do not redis
 
 ## Amiga emulator
 
-Open **Amiga emulator** in the library. Select an `.adf` or a `.zip` of an **installed**
-WHDLoad game including the `.slave` and its data, choose a machine and controls, then
-press **Play**. A WHDLoad installer alone isn't the game. This player reads local files;
-it doesn't upload them, put them in `/app/data`, or change the native ports or their saves.
+Open **Amiga emulator** in the library. Select one or more `.adf` files, a ZIP of
+floppies, or a ZIP of an **installed** WHDLoad game (the `.slave` and its data,
+not just an installer). Choose a machine and controls, then press **Play**. This player
+reads local files; it doesn't upload them or put them in `/app/data`.
+
+**Changing disks:** select up to 20 ADFs together or open a ZIP of disks. The
+launcher orders them by filename and lets you choose the boot disk. When the game
+asks for another disk, press **Esc** to release the mouse, then choose the disk
+in the **DF0:** dropdown above the screen. If you started with just one disk,
+choose **Insert ADF…** to add another without rebooting. Click the screen to
+resume input. **Reset** boots the first disk again and loses unsaved progress.
+WHDLoad installs use a virtual hard drive instead of this floppy selector.
 
 The image includes the pinned EmulatorJS/PUAE browser runtime and its open AROS firmware.
 Some titles require a specific machine or a compatible Kickstart ROM you provide. No
@@ -113,6 +121,11 @@ dotnet run --project src/Populous.App -- populous-amiga.zip
 # Or run the web host directly:
 BASE_URL=/amiga POPULOUS_ADF="$PWD/populous.adf" dotnet run --project src/Colonization.Web
 ```
+
+Open **Display** in the browser for Original, the five shared WebGL2 filters and
+Enhanced (3× sprites). The latter renders the board at 960×600 from enlarged
+individual assets; no extra pack is required. On desktop, **F11** cycles filters
+and **F10** toggles enhanced sprites.
 
 For Docker put the ZIP in `/app/data` and restart. The native port does not use the emulator's disk picker. The web
 host runs Populous independently of Colonization. Start at `GENESIS`, click terrain corners
@@ -274,7 +287,7 @@ cd tests/web-e2e && npm ci
 npm test                                        # JS unit tests (jitter buffer, gestures, layout)
 node e2e.mjs                                    # screenshots → artifacts/web-screenshots/
 # Against the library with BASE_URL=/amiga and the staged runtime:
-node amiga.mjs                                  # boots synthetic ADF and WHDLoad ZIP; no game data needed
+node amiga.mjs                                  # synthetic ADF, live disk swaps, ZIP sets, WHDLoad and reset
 ```
 
 The desktop host also has a scriptable headless mode for automated UI tests

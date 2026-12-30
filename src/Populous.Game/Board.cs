@@ -117,41 +117,65 @@ public sealed record BattleOptions(int Rating, int Reaction, int GoodPowers, int
 
 public sealed class Renderer(GameData data)
 {
-    private readonly Graphics[] themes = Enumerable.Range(0, 4).Select(i =>
-        new Graphics(data.Read($"land{i}"), data.Read("sprites0.dat"), data.Read("spr_320.dat"),
-            data.Read("font.dat"), data.Read("qaz.pic"))).ToArray();
+    public const int SpriteScale = 3;
 
-    public void Draw(Board board, uint[] pixels)
+    private sealed class Theme(Graphics original)
     {
-        var s = board.Game;
-        var g = themes[s.Theme];
-        var land = data.Read($"land{s.Theme}");
-        g.Background.Pixels.CopyTo(pixels, 0);
-        void Plot(int x, int y, uint color)
+        private readonly Lazy<Graphics> enlarged = new(() => new Graphics(original));
+        public Graphics Get(bool enhanced) => enhanced ? enlarged.Value : original;
+    }
+
+    private readonly Theme[] themes = Enumerable.Range(0, 4).Select(i =>
+        new Theme(new Graphics(data.Read($"land{i}"), data.Read("sprites0.dat"), data.Read("spr_320.dat"),
+            data.Read("font.dat"), data.Read("qaz.pic")))).ToArray();
+
+    private readonly ref struct Canvas(Span<uint> destination, int scale, uint[] palette)
+    {
+        private readonly Span<uint> pixels = destination;
+
+        public void Plot(int x, int y, uint color)
         {
-            if ((uint)x < 320 && (uint)y < 200) pixels[y * 320 + x] = color;
+            if ((uint)x >= 320 || (uint)y >= 200) return;
+            if (scale == 1) pixels[y * 320 + x] = color;
+            else
+                for (int i = 0; i < scale; i++)
+                    pixels.Slice(((y * scale + i) * 320 + x) * scale, scale).Fill(color);
         }
-        void Blit(Sprite sprite, int x, int y)
+
+        public void Mini(int x, int y, int ink) => Plot(64 + x - y, (x + y) / 2, palette[ink]);
+
+        public void Blit(Sprite sprite, int x, int y)
         {
-            for (int j = 0; j < sprite.Height; j++)
-                for (int i = 0; i < sprite.Width; i++)
+            x *= scale;
+            y *= scale;
+            int endX = Math.Min(sprite.Width, 320 * scale - x), endY = Math.Min(sprite.Height, 200 * scale - y);
+            for (int j = Math.Max(0, -y); j < endY; j++)
+                for (int i = Math.Max(0, -x); i < endX; i++)
                 {
                     uint c = sprite.Pixels[j * sprite.Width + i];
-                    if (c != 0) Plot(x + i, y + j, c);
+                    if (c != 0) pixels[(y + j) * 320 * scale + x + i] = c;
                 }
         }
-        void Mini(int x, int y, int ink) => Plot(64 + x - y, (x + y) / 2, g.Palette[ink]);
+    }
+
+    public void Draw(Board board, Span<uint> pixels, bool enhanced = false)
+    {
+        var s = board.Game;
+        var g = themes[s.Theme].Get(enhanced);
+        var land = data.Read($"land{s.Theme}");
+        g.Background.Pixels.CopyTo(pixels);
+        var canvas = new Canvas(pixels, enhanced ? SpriteScale : 1, g.Palette);
         for (int y = 0; y < 64; y++)
             for (int x = 0; x < 64; x++)
-                Mini(x, y, land[96 + (s.Tile(x, y) & 15)] & 15);
+                canvas.Mini(x, y, land[96 + (s.Tile(x, y) & 15)] & 15);
         foreach (var person in s.Towns.Concat(s.Units))
-            Mini(person.X, person.Y, person.Side == 0 ? 15 : 8);
+            canvas.Mini(person.X, person.Y, person.Side == 0 ? 15 : 8);
         for (int i = 0; i < 8; i++)
         {
-            Mini(board.Left + i, board.Top, 5);
-            Mini(board.Left, board.Top + i, 5);
-            Mini(board.Left + i, board.Top + 7, 5);
-            Mini(board.Left + 7, board.Top + i, 5);
+            canvas.Mini(board.Left + i, board.Top, 5);
+            canvas.Mini(board.Left, board.Top + i, 5);
+            canvas.Mini(board.Left + i, board.Top + 7, 5);
+            canvas.Mini(board.Left + 7, board.Top + i, 5);
         }
 
         for (int y = 0; y < 8; y++)
@@ -166,38 +190,38 @@ public sealed class Renderer(GameData data)
                 if (x == 7 || y == 7)
                     for (int z = 0; z < height; z++)
                     {
-                        if (x == 7) Blit(g.Sprites[77], sx + 16, sy + 8 - z * 8);
-                        if (y == 7) Blit(g.Sprites[76], sx, sy + 8 - z * 8);
+                        if (x == 7) canvas.Blit(g.Sprites[77], sx + 16, sy + 8 - z * 8);
+                        if (y == 7) canvas.Blit(g.Sprites[76], sx, sy + 8 - z * 8);
                     }
                 sy -= height * 8;
                 if (tile == 0 && ((x + y + s.Ticks / 4) & 3) == 0) tile = 16;
                 if (tile == 15 && s.Farms[at] != 0) tile = s.Farms[at];
-                Blit(g.Land[tile], sx, sy);
+                canvas.Blit(g.Land[tile], sx, sy);
                 if (s.Objects[at] is > 0 and < 70)
-                    Blit(g.Land[s.Objects[at]], sx, s.Objects[at] is 53 or 66 ? sy : sy - 8);
+                    canvas.Blit(g.Land[s.Objects[at]], sx, s.Objects[at] is 53 or 66 ? sy : sy - 8);
                 foreach (var t in s.Towns)
                     if (t.X == tx && t.Y == ty)
                     {
-                        Blit(g.Land[33 + Math.Clamp(t.Size - 2, 0, 8)], sx, sy - 8);
-                        Blit(g.Sprites[64 + t.Side * 2 + (s.Ticks / 3 & 1)], sx + 9, sy - 14);
+                        canvas.Blit(g.Land[33 + Math.Clamp(t.Size - 2, 0, 8)], sx, sy - 8);
+                        canvas.Blit(g.Sprites[64 + t.Side * 2 + (s.Ticks / 3 & 1)], sx + 9, sy - 14);
                     }
                 for (int side = 0; side < 2; side++)
                     if (s.MagnetX[side] == tx && s.MagnetY[side] == ty)
-                        Blit(g.Land[45 + side], sx, sy - 8);
+                        canvas.Blit(g.Land[45 + side], sx, sy - 8);
                 foreach (var u in s.Units)
                     if (u.X == tx && u.Y == ty)
                     {
                         int frame = u.BattleId != 0 ? 130 + (s.Ticks % 14) :
                             (u.Knight ? 32 : 0) + u.Side * 16 + (u.Direction & 7) * 2 + (s.Ticks & 1);
-                        Blit(g.Sprites[frame], sx + 8, sy - 2);
-                        if (u.Leader) Blit(g.Sprites[74 + u.Side], sx + 8, sy - 16);
+                        canvas.Blit(g.Sprites[frame], sx + 8, sy - 2);
+                        if (u.Leader) canvas.Blit(g.Sprites[74 + u.Side], sx + 8, sy - 16);
                     }
                 foreach (var e in s.Effects)
                     if (e.X == tx && e.Y == ty)
                     {
-                        if (e.Kind == "swamp") Blit(g.Small[5 + (s.Ticks & 3)], sx, sy - 12);
-                        else if (e.Kind is "fire" or "volcano") Blit(g.Sprites[105 + (s.Ticks & 3)], sx + 8, sy);
-                        else if (e.Kind == "magnet") Blit(g.Small[s.Ticks % 5], sx, sy - 12);
+                        if (e.Kind == "swamp") canvas.Blit(g.Small[5 + (s.Ticks & 3)], sx, sy - 12);
+                        else if (e.Kind is "fire" or "volcano") canvas.Blit(g.Sprites[105 + (s.Ticks & 3)], sx + 8, sy);
+                        else if (e.Kind == "magnet") canvas.Blit(g.Small[s.Ticks % 5], sx, sy - 12);
                     }
             }
         for (int side = 0; side < 2; side++)
@@ -205,9 +229,9 @@ public sealed class Renderer(GameData data)
             int size = Math.Clamp((int)(Math.Log2(1 + s.Population[side]) * 2.5), 0, 36);
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < 4; x++)
-                    Plot(258 + 56 * side + x, 36 - y, g.Palette[side == 0 ? 15 : 8]);
+                    canvas.Plot(258 + 56 * side + x, 36 - y, g.Palette[side == 0 ? 15 : 8]);
         }
         int mana = Array.FindLastIndex(Board.Tools, t => s.Cost(t) <= s.Mana[board.Side]);
-        Blit(g.Sprites[68], 180 + Math.Max(0, mana - 2) * 16, 9 + Math.Max(0, mana - 2) * 8);
+        canvas.Blit(g.Sprites[68], 180 + Math.Max(0, mana - 2) * 16, 9 + Math.Max(0, mana - 2) * 8);
     }
 }

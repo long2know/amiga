@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectMedia, kickstartName } from '../../src/Colonization.Web/wwwroot/emulator/media.js';
+import { prepareMedia, maxDisks, kickstartName } from '../../src/Colonization.Web/wwwroot/emulator/media.js';
 import { zip, whdInstall } from './amiga-fixtures.mjs';
+
+const detectMedia = async file => (await prepareMedia([file])).type;
 
 test('accepts standard DD and HD ADF sizes without requiring an AmigaDOS boot block', async () => {
   for (const size of [880, 1760, 82 * 11])
@@ -34,10 +36,26 @@ test('recognizes nested installed WHDLoad folders and root-level disk installs',
     zip('Game.info', 'Game/Game.Slave', 'Game/Data/level.1'),
     zip('game.SLAVE', 'Disk.1'),
     zip('game.slave', 'levels.bin'),
+    zip('game.slave', 'data/level.adf'),
     zip('./Installed/Game.Slave', './Installed/Install.info', './Installed/data/files/one'),
   ]) {
     assert.equal(await detectMedia(new File([data], 'install.ZIP')), 'zip');
   }
+});
+
+test('sorts ADF sets naturally and preserves zipped floppy names and bytes', async () => {
+  const disks = [10, 2, 1].map(n => new File([Buffer.alloc(880 * 1024, n)], `disk${n}.ADF`));
+  const packed = zip(...await Promise.all(disks.map(async f => [f.name, Buffer.from(await f.arrayBuffer())])));
+  for (const files of [disks, [new File([packed], 'disks.zip')]]) {
+    const result = await prepareMedia(files);
+    assert.deepEqual(result.disks.map(f => f.name), ['disk1.ADF', 'disk2.ADF', 'disk10.ADF']);
+    assert.deepEqual(await Promise.all(result.disks.map(async f => new Uint8Array(await f.arrayBuffer())[0])), [1, 2, 10]);
+  }
+  await assert.rejects(prepareMedia([disks[0], new File([packed], 'more.zip')]), /together/);
+  await assert.rejects(prepareMedia(Array(maxDisks + 1).fill(disks[0])), /up to/);
+  await assert.rejects(prepareMedia([new File([zip('bad.adf')], 'bad.zip')]), /ADF/);
+  packed[packed.indexOf(Buffer.from('PK\x01\x02')) + 16] ^= 1;
+  await assert.rejects(prepareMedia([new File([packed], 'bad-checksum.zip')]), /damaged/);
 });
 
 test('rejects installer scripts, metadata-only packages, and ZIPs missing a slave', async () => {
@@ -46,7 +64,6 @@ test('rejects installer scripts, metadata-only packages, and ZIPs missing a slav
   await assert.rejects(detect('Game/game.slave', 'Game/Game.info', 'Other/Disk.1'), /game data/);
   await assert.rejects(detect('game.slave', 'Data/ReadMe', 'Data/Icon.info'), /game data/);
   await assert.rejects(detect('Game/data/level', 'Game/game.slave.info'), /\.slave/);
-  await assert.rejects(detect('Game/Disk.ADF'), /Extract the ADF/);
 });
 
 test('reports damaged ZIPs instead of passing them through to the emulator', async () => {

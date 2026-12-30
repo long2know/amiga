@@ -28,6 +28,42 @@ downloads are involved. Other disk variants and expansions have not been verifie
   independent camera. The host must remain connected. A multiplayer save loads as a
   single-player game against the computer. Paint mode suspends time until Play game.
 
+## Desktop display
+
+Press **F11** to cycle the shared Colonization filters (including xBRZ with CRT)
+and return to Original. **F10** switches between enhanced 3× board sprites and
+Original. These options do not change the game state or toolbar hit targets.
+For example, `dotnet run --project src/Populous.App -- populous-amiga.zip --enhanced`
+starts in sprite mode. Alternatively use `--filter xbrz:4+crt`, `--filter scalefx`,
+`--filter omniscale`, `--filter crt` or `--filter smooth`.
+
+## Browser display
+
+Open **Display** at world selection or during play, including while paused. Each player
+can change the presentation independently. The browser remembers it in `populous.display`,
+separate from Colonization's preferences and from saved games.
+
+- **Original** (default) shows the native 320×200 pixels.
+- **Filtered** runs the [shared WebGL2 shaders](../src/Colonization.Web/wwwroot/js/filters/ATTRIBUTION.md)
+  on the title, game and portrait. Choose xBRZ (Auto or 2×–6×), ScaleFX (3×),
+  omniScale, flat CRT or Smooth (bilinear). The upscalers also offer a CRT overlay.
+  If WebGL2 is unavailable, a shader fails or the context is lost, the original
+  picture stays playable.
+- **Enhanced (3× sprites)** needs no WebGL or extra art pack. The C# renderer applies
+  Scale3x to individual Populous tiles, masked sprites and the background from your
+  disk, then composites the world at 960×600. Ground masks stay aligned at tile seams.
+  This is generated sprite detail, not redrawn HD art or a filter on the finished
+  frame. Title and portrait stay original. The larger frames use more bandwidth.
+
+**Fit window** uses the available space without stretching the 8:5 picture. **Integer**
+uses whole device-pixel multiples of the 320×200 playfield when they fit. **Auto** picks
+integer scaling when it wastes little space, otherwise Fit. Clicks and taps always use
+the same 320×200 coordinates; the crosshair is drawn outside the filter.
+
+For a one-page override, append e.g. `?filter=xbrz&filterScale=3&crt=1&scaling=fit`,
+`?display=enhanced` or `?display=original&scaling=integer` to `/amiga/populous/`.
+The other filter IDs are `scalefx`, `omniscale`, `crt` and `smooth`.
+
 ## Disk and program observations
 
 The tested ADF has SHA-256 `55f74cacf20baca2ff23d7543617d90739c3fb277d670ef9725424b7843a07da`.
@@ -69,4 +105,6 @@ All 495 worlds have been initialized, not played through to completion.
 Run `POPULOUS_ADF=/path/to/populous.adf dotnet test tests/Colonization.Web.Tests` for
 disk-backed checks. With the server running and Playwright Core installed in `tests/web-e2e`,
 run `CHROME=/path/to/chrome node tests/web-e2e/populous.mjs` against a disposable data
-directory for gameplay, save/reload, paint and multiplayer checks.
+directory for filters, sprite rendering, pointer alignment, fallback, save/reload, paint
+and multiplayer checks. Set `BASE` to the full Populous page URL, including its trailing
+slash, if not using `http://localhost:5080/amiga/populous/`.

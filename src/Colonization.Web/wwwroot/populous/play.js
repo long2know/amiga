@@ -1,10 +1,12 @@
 import { clientId } from '../js/saves.js';
+import { createDisplay } from './display.js';
 
 const $ = id => document.getElementById(id);
 const screen = $('screen'), world = $('world'), code = $('code'), result = $('result');
 const themes = ['Grass plains', 'Desert', 'Snow and ice', 'Rocky'];
 const effects = { swamp: 66, battle: 67, knight: 69, fire: 70, armageddon: 73, flood: 74, volcano: 75, quake: 76, magnet: 77 };
 let worlds, state, socket, enabled = true, timeout;
+export const display = createDisplay(scale => send('display', scale));
 const music = new Audio('sound/music');
 music.loop = true;
 music.volume = .35;
@@ -17,13 +19,9 @@ function message(text) {
   $('status').textContent = text;
   timeout = setTimeout(() => $('status').textContent = '', 3500);
 }
-function draw(canvas, bytes) {
-  canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(bytes), 320, 200), 0, 0);
-  canvas.hidden = false;
-}
 async function portrait(s) {
   const frames = await (await fetch('portrait')).arrayBuffer();
-  const frame = i => draw(result.querySelector('canvas'), new Uint8Array(frames, i * 256000, 256000));
+  const frame = i => display.renderer.draw(result.querySelector('canvas'), new Uint8Array(frames, i * 256000, 256000));
   frame(0);
   if (!enabled || !s.speech || !result.open) return;
   let tick = 0;
@@ -91,6 +89,8 @@ function start(load) {
   const ws = socket = new WebSocket(url);
   ws.binaryType = 'arraybuffer';
   ws.onopen = () => {
+    if (ws !== socket) return;
+    if (display.activeName === 'enhanced') send('display', 3);
     if (load) return send('load');
     if (mode === 'join') return;
     const options = mode === 'conquest' ? null : {
@@ -105,7 +105,7 @@ function start(load) {
   ws.onmessage = ({ data }) => {
     if (ws !== socket) return;
     if (typeof data === 'string') update(JSON.parse(data));
-    else draw(screen, data);
+    else display.renderer.draw(screen, data, state.frameScale);
   };
   ws.onclose = () => {
     if (ws !== socket) return;
@@ -121,6 +121,7 @@ function menu() {
   result.close();
   $('game').hidden = true;
   $('setup').hidden = false;
+  display.renderer.relayout();
 }
 function update(s) {
   if (s.error) { menu(); message(s.error); return; }
@@ -195,10 +196,19 @@ $('sound').onclick = () => {
 };
 $('fullscreen').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 screen.oncontextmenu = e => e.preventDefault();
+screen.onpointermove = screen.onpointerenter = e => {
+  const pointer = $('pointer');
+  pointer.hidden = e.pointerType === 'touch';
+  if (pointer.hidden) return;
+  pointer.style.left = `${e.clientX}px`;
+  pointer.style.top = `${e.clientY}px`;
+};
+screen.onpointerleave = screen.onpointercancel = () => $('pointer').hidden = true;
 screen.onpointerdown = e => {
+  if (e.button !== 0 && e.button !== 2) return;
   const r = screen.getBoundingClientRect();
-  const x = Math.floor((e.clientX - r.left) * 320 / r.width);
-  const y = Math.floor((e.clientY - r.top) * 200 / r.height);
+  const x = Math.max(0, Math.min(319, Math.floor((e.clientX - r.left) * 320 / r.width)));
+  const y = Math.max(0, Math.min(199, Math.floor((e.clientY - r.top) * 200 / r.height)));
   const icons = [[16,128,'magnet'],[32,136,'armageddon'],[48,144,'quake'],[16,144,'volcano'],
     [32,152,'knight'],[16,160,'flood'],[16,176,'settle'],[32,184,'gather'],[48,192,'join'],
     [16,192,'fight'],[96,184,'raise'],[304,192,'home'],[272,192,'pause'],[256,184,'speed']];
@@ -210,7 +220,7 @@ screen.onpointerdown = e => {
   send(e.button === 2 ? 'right' : 'click', x, y);
 };
 window.onkeydown = e => {
-  if (!state || result.open || e.target.tagName === 'BUTTON') return;
+  if (!state || result.open || $('settings').open || e.target.tagName === 'BUTTON') return;
   const keys = { ArrowLeft: [-1,1], ArrowRight: [1,-1], ArrowUp: [-1,-1], ArrowDown: [1,1] };
   if (keys[e.key]) send('pan', ...keys[e.key]);
   else if (e.key === ' ') send('pause');
@@ -233,5 +243,5 @@ try {
   $('resume').onclick = () => start(true);
   form.hidden = false;
   $('status').textContent = '';
-  draw($('title'), await (await fetch('title')).arrayBuffer());
+  display.renderer.draw($('title'), await (await fetch('title')).arrayBuffer());
 } catch (e) { $('status').textContent = e.message; }

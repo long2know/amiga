@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <Target Name="CheckAmigaRuntime" BeforeTargets="PrepareForPublish" Condition="'$(ContainerRepository)' == 'long2know/amiga'">
-    <Error Condition="!Exists('wwwroot/emulator/runtime/loader.js') Or !Exists('wwwroot/emulator/runtime/cores/puae-wasm.data') Or !Exists('wwwroot/emulator/runtime/whdload.zip')"
+    <Error Condition="!Exists('wwwroot/emulator/runtime/loader.js') Or !Exists('wwwroot/emulator/runtime/cores/puae-wasm.data') Or !Exists('wwwroot/emulator/runtime/floppy/puae-wasm.data') Or !Exists('wwwroot/emulator/runtime/whdload.zip')"
            Text="Stage the Amiga player first: python3 tools/amiga_runtime.py" />
   </Target>
 
