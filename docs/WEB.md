@@ -30,7 +30,7 @@ The GHCR image sets `Colonization__AssetDirectory=/app/data`. On startup the ser
 of that volume. Keep custom files outside those directories: a replacement ZIP replaces the
 corresponding directory. With `BASE_URL=/amiga`, `/amiga/` serves the library, `/amiga/colonization/`
 serves the .NET game, WebSocket, saves API and HD assets, and `/amiga/populous/` serves the
-[browser WASM game](POPULOUS.md). The proxy can preserve or strip `/amiga` but must pass
+[Populous .NET game](POPULOUS.md). The proxy can preserve or strip `/amiga` but must pass
 the game segment. `BASE_URL=/colonization` retains the original single-game entry point.
 
 **Finding the game data.** The server checks the following in order:

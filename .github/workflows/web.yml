@@ -44,7 +44,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - run: python3 tools/populous_runtime.py
       - name: Publish web host without game data
         run: dotnet publish src/Colonization.Web -c Release -r linux-x64 --no-self-contained -p:PublishProfile=Ghcr -t:PublishContainer
       - run: docker buildx imagetools inspect ghcr.io/long2know/colonization:latest

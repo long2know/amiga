@@ -3,33 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:">
   <title>Populous | Amiga</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../library.css">
+  <link rel="stylesheet" href="play.css">
   <script type="module" src="play.js"></script>
 </head>
 <body>
   <main>
-    <a href="../">Amiga library</a>
-    <h1>Populous</h1>
-    <p>Choose your <strong>populous.adf</strong>. The disk stays in this browser and is never uploaded.</p>
-    <input id="disk" type="file" accept=".adf" aria-label="Populous disk" disabled>
-    <p role="status" id="status"></p>
-    <section hidden id="ready">
-      <details>
-        <summary>Conquest world lookup</summary>
-        <p><label>World <input type="number" min="0" max="494" value="0" id="world"></label>
-          <output for="world"></output></p>
-      </details>
-      <button id="play">Play Populous</button>
-      <p>Allow a moment for the Amiga to boot. Click the land on the small map to move the view.
-        Left-click to raise land, right-click to lower it. Press Esc to release the mouse.</p>
-      <p>Move to the bottom of the screen for Save State and Load State.</p>
+    <nav><a href="../">Amiga library</a> <strong>Populous</strong>
+      <button id="sound">Sound on</button><button id="fullscreen">Full screen</button></nav>
+    <section id="setup">
+      <canvas id="title" width="320" height="200" hidden></canvas>
+      <form hidden>
+        <h2>World to conquer</h2>
+        <label>Battle <input id="world" type="number" min="0" max="494" value="0" required></label>
+        <label>World name <input id="code" maxlength="24" autocomplete="off" required></label>
+        <p id="summary"></p>
+        <label>Game
+          <select id="mode">
+            <option value="conquest">Conquest</option>
+            <option value="custom">Custom game</option>
+            <option value="paint">Paint map</option>
+            <option value="demo">Computer vs computer</option>
+            <option value="host">Host two-player game</option>
+            <option value="join">Join two-player game</option>
+          </select>
+        </label>
+        <label id="invite" hidden>Room code <input id="room" maxlength="12" autocomplete="off"></label>
+        <details hidden id="options">
+          <summary>Game options</summary>
+          <label>Play as <select id="side"><option>Good</option><option>Evil</option></select></label>
+          <label>Landscape <select id="theme"></select></label>
+          <label>Good followers <input id="goodCount" type="number" min="1" max="20" value="3"></label>
+          <label>Evil followers <input id="evilCount" type="number" min="1" max="20" value="3"></label>
+          <label>Computer skill <input id="skill" type="range" min="1" max="10" value="5"></label>
+          <label>Reaction speed <input id="reaction" type="range" min="1" max="10" value="5"></label>
+          <div id="rules"></div>
+          <div id="goodPowers">Good powers</div>
+          <div id="evilPowers">Evil powers</div>
+        </details>
+        <button id="play">Begin conquest</button>
+        <button type="button" id="resume">Load game</button>
+      </form>
     </section>
-    <small>WEBASSEMBLY &middot; <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> /
-      <a href="https://github.com/EmulatorJS/libretro-uae">PUAE</a></small>
+    <section id="game" hidden>
+      <header><strong id="name"></strong><span id="stats"></span></header>
+      <div id="multiplayer" hidden>
+        <strong id="roomInfo"></strong>
+        <input id="chat" placeholder="Message opponent (Enter)" maxlength="128">
+      </div>
+      <div id="layout">
+        <canvas id="screen" width="320" height="200" tabindex="0" aria-label="Populous world"></canvas>
+        <aside>
+          <div id="powers"></div>
+          <div id="orders"></div>
+          <div id="brushes" hidden></div>
+          <div id="navigation"></div>
+        </aside>
+      </div>
+      <footer id="controls"></footer>
+      <small>Click the minimap to travel. Left click uses your tool, right click lowers land. Arrows pan, Space pauses.</small>
+    </section>
+    <output id="status" role="status">Loading worlds…</output>
+    <dialog id="result">
+      <canvas width="320" height="200"></canvas>
+      <h2></h2><p></p><button id="next"></button><button id="menu">World selection</button>
+    </dialog>
   </main>
-  <div id="player" hidden></div>
 </body>
 </html>

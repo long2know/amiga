@@ -2,9 +2,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Colonization.Game\Colonization.Game.csproj" />
+    <ProjectReference Include="..\Populous.Game\Populous.Game.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot/populous/runtime/**</DefaultItemExcludes>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -23,9 +23,10 @@ internal static class AssetArchives
             settings.HdPackPath = Resolve(root, "hybrid-hd", "manifest.json");
     }
 
-    private static string? Resolve(string root, string name, string required)
+    internal static string? Resolve(string root, string name, string required, string? archiveName = null,
+        Action<string>? validate = null)
     {
-        string archive = Path.Combine(root, $"colonization-{name}.zip");
+        string archive = Path.Combine(root, archiveName ?? $"colonization-{name}.zip");
         string destination = Path.Combine(root, name);
         string marker = Path.Combine(destination, ".archive-sha256");
         string previous = destination + ".previous";
@@ -56,6 +57,7 @@ internal static class AssetArchives
                 foreach (string file in HdPackEndpoints.AllowedFiles(staging))
                     if (!File.Exists(Path.Combine(staging, file)))
                         throw new InvalidDataException($"Missing HD asset: {file}");
+            validate?.Invoke(staging);
             File.WriteAllText(Path.Combine(staging, ".archive-sha256"), hash);
             bool replacing = Directory.Exists(destination);
             if (replacing) Directory.Move(destination, previous);

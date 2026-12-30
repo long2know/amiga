@@ -29,6 +29,7 @@ try
     catch (InvalidOperationException ex) when (library)
     {
         hasColonization = false;
+        if (settings.AssetDirectory != null) settings.SaveDirectory ??= Path.Combine(settings.AssetDirectory, "saves");
         log.LogWarning("Colonization unavailable: {Reason}", ex.Message);
     }
 }
@@ -88,6 +89,7 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 app.UseRouting();
+if (library) PopulousEndpoints.Map(app, settings);
 app.Map("/ws", (HttpContext ctx, SessionManager sessions, WebHostSettings s, ILogger<SessionManager> l) =>
     GameSocketEndpoint.HandleAsync(ctx, sessions, s, l));
 SaveEndpoints.Map(app);

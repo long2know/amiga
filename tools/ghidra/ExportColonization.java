@@ -15,6 +15,7 @@ public class ExportColonization extends GhidraScript {
     @Override
     public void run() throws Exception {
         Path out = Path.of(getScriptArgs()[0]);
+        String title = getScriptArgs().length > 1 ? getScriptArgs()[1] : "Colonization (Amiga AGA)";
         Files.createDirectories(out.resolve("decompiled"));
         DecompInterface di = new DecompInterface();
         di.openProgram(currentProgram);
@@ -30,7 +31,7 @@ public class ExportColonization extends GhidraScript {
             PrintWriter w = files.computeIfAbsent(hunk, k -> {
                 try {
                     PrintWriter p = new PrintWriter(Files.newBufferedWriter(out.resolve("decompiled").resolve(k + ".c")));
-                    p.println("/* Ghidra 12.2 pseudo-C for " + k + " of Colonization (Amiga AGA). Not original source. */");
+                    p.println("/* Ghidra 12.2 pseudo-C for " + k + " of " + title + ". Not original source. */");
                     return p;
                 } catch (IOException e) { throw new UncheckedIOException(e); }
             });

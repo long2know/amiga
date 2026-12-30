@@ -60,7 +60,6 @@ internal static class ClientContentTypes
         var p = new FileExtensionContentTypeProvider();
         p.Mappings[".webmanifest"] = "application/manifest+json";
         p.Mappings[".mjs"] = "text/javascript";
-        p.Mappings[".data"] = "application/octet-stream";
         p.Mappings[".glsl"] = "text/plain; charset=utf-8"; // filter shaders (js/filters/shaders)
         return p;
     }

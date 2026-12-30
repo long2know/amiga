@@ -1,6 +1,7 @@
-# Sid Meier's Colonization (Amiga AGA) — .NET port
+# Colonization and Populous — Amiga ports for .NET
 
-An unofficial C# port of the Amiga AGA release of *Sid Meier's Colonization* (MicroProse, 1995).
+This repository includes [Populous](#populous-net) and an unofficial C# port of the
+Amiga AGA release of *Sid Meier's Colonization* (MicroProse, 1995).
 The game runs on .NET 10 without an emulator. It reads graphics, music, sound effects and text from
 **your own copy** of the game. See [port status and known differences](docs/PORTING.md).
 
@@ -34,8 +35,9 @@ The registry image contains **no game data**. Use [compose.yaml](compose.yaml) w
 set to your Docker storage directory. Create `${DOCKER_DATA}/games/colonization` writable by
 `1000:1000` and put these files directly inside it, **without unzipping**:
 
-- `colonization-amiga.zip` (required): Amiga graphics, fonts, music, sound effects and game data.
+- `colonization-amiga.zip` (for Colonization): Amiga graphics, fonts, music, sound effects and game data.
 - `colonization-hybrid-hd.zip` (optional): the Enhanced pack with its manifest.
+- `populous-amiga.zip` (for Populous): [make this pack from your disk](#populous-net).
 
 ```sh
 docker compose pull colonization
@@ -48,7 +50,7 @@ Open the [Amiga library](http://localhost:8918/amiga/), [Colonization Original](
 Existing installations with `BASE_URL=/colonization` retain the single-game landing page.
 Keep your existing volume path when changing the prefix so your saves stay in place.
 Forward WebSocket upgrades if using a reverse proxy. The container imports the ZIPs into
-`amiga/` and `hybrid-hd/` on the same `/app/data` mount and keeps `saves/` separate.
+`amiga/`, `hybrid-hd/` and `populous/` on the same `/app/data` mount and keeps `saves/` separate.
 Restart to import a changed ZIP. Unchanged packs are reused; after a successful import
 you can remove the ZIPs. No LHA is needed in the container.
 
@@ -64,27 +66,21 @@ For a private, offline image with both local inputs bundled, use
 `dotnet publish src/Colonization.Web -c Release -r linux-x64 --no-self-contained -p:PublishProfile=LocalImage -t:PublishContainer`.
 Load it with `docker load -i artifacts/container/colonization-latest.tar`. Do not redistribute that archive.
 
-## Populous (browser)
+## Populous (.NET)
 
-Choose your **880 KiB `populous.adf`** on the Populous page, then click **Play Populous**.
-Unzip the ADF first if necessary. The disk stays in that browser's IndexedDB, not on the web server.
-The launcher boots a copy directly into the game, skipping the two intros. Click to capture the
-mouse, select land on the small map to move the view, and press Esc to release the mouse.
-Use the bottom toolbar for save states. These are separate from Colonization's server saves.
-
-This is a **WebAssembly compatibility build**, not a second native C# engine. The disk reader,
-boot preparation and conquest world lookup are JavaScript; gameplay runs the original 68000
-program in [PUAE](https://github.com/EmulatorJS/libretro-uae) with AROS firmware through
-[EmulatorJS](https://github.com/EmulatorJS/EmulatorJS). The image includes the runtime, not an ADF
-or proprietary Kickstart ROM. For a source checkout, stage the pinned runtime before building:
+The desktop and web players share the C# engine in `src/Populous.Game`. No emulator, ROM or
+Amiga executable is needed to play. With .NET 10 and your 880 KiB OFS disk:
 
 ```sh
-python3 tools/populous_runtime.py
-BASE_URL=/amiga dotnet run --project src/Colonization.Web
+dotnet run tools/PackagePopulous.cs -- populous.adf populous-amiga.zip
+dotnet run --project src/Populous.App -- populous-amiga.zip
+# Or run the web host directly:
+BASE_URL=/amiga POPULOUS_ADF="$PWD/populous.adf" dotnet run --project src/Colonization.Web
 ```
 
-Open `http://localhost:5080/amiga/`. The library can launch Populous without any Colonization
-data. See [Populous implementation notes](docs/POPULOUS.md) for the supported disk layout.
+For Docker put the ZIP in `/app/data` and restart. There is no browser disk picker. The web
+host runs Populous independently of Colonization. Start at `GENESIS`, click terrain corners
+to sculpt and use the upper-left map to travel. See [controls and fidelity notes](docs/POPULOUS.md).
 
 ## Requirements
 

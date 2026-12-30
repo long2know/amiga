@@ -187,8 +187,9 @@ public sealed class EndpointTests : IClassFixture<EndpointTests.Host>
         using var library = _host.WithWebHostBuilder(builder => builder.UseSetting("BASE_URL", "/amiga"));
         using var http = library.CreateClient();
         Assert.Contains("populous/", await http.GetStringAsync("/amiga/"));
-        Assert.Contains("Populous disk", await http.GetStringAsync("/amiga/populous"));
-        Assert.Contains("openDisk", await http.GetStringAsync("/amiga/populous/disk.js"));
+        Assert.Contains("Begin conquest", await http.GetStringAsync("/amiga/populous"));
+        Assert.Contains("WebSocket", await http.GetStringAsync("/amiga/populous/play.js"));
+        Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync("/amiga/populous/runtime/loader.js")).StatusCode);
         var response = await http.GetAsync("/amiga/colonization?display=enhanced");
         Assert.Equal("/amiga/colonization/?display=enhanced", response.RequestMessage!.RequestUri!.PathAndQuery);
         Assert.Contains("id=\"screen\"", await response.Content.ReadAsStringAsync());
