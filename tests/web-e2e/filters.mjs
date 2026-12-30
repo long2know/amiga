@@ -138,6 +138,11 @@ const originalMismatches = page => page.evaluate(() => {
   await sleep(500);
   const r = await page.evaluate(() => ({ mode: colz.display.activeName, status: colz.display.status, toast: document.querySelector('#toast')?.textContent ?? '' }));
   check(r.mode === 'original' && /not available/.test(r.status) && /not available/.test(r.toast), 'no WebGL2: falls back to Original with a message', JSON.stringify(r));
+  await page.click('#btn-settings');
+  check(await page.locator('input[name="display-mode"]:checked').inputValue() === 'original'
+    && await page.locator('input[name="display-mode"]:disabled').count() === 2
+    && (await page.locator('#settings .status').innerText()).includes('WebGL2'),
+    'no WebGL2: dialog selects Original and explains why both GPU modes are disabled');
   check(errors.length === 0, 'no WebGL2: no page errors', errors.join('; '));
   await ctx.close();
   await b.close();

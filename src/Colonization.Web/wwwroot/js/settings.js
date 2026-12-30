@@ -260,11 +260,16 @@ export class SettingsDialog {
   /** Reflects the controller state (selected values, availability, status). */
   sync() {
     const c = this.controller, s = c.settings;
+    const filtered = isModeAvailable('filtered'), enhanced = isModeAvailable('enhanced');
+    const selected = isModeAvailable(s.mode) ? s.mode : c.activeName;
+    const webglHint = 'WebGL2 is unavailable. Enable graphics acceleration and restart your browser, or try another browser.';
+    const hdHint = !getRenderMode('enhanced') ? 'The HD renderer has not loaded. Try reloading the page.'
+      : typeof DecompressionStream !== 'function' ? 'Enhanced needs DecompressionStream. Update your browser.' : webglHint;
     for (const r of this.mode.querySelectorAll('input')) {
       const ok = isModeAvailable(r.value);
       r.disabled = !ok;
-      r.checked = r.value === s.mode;
-      r.closest('label').title = ok ? '' : r.value === 'enhanced' ? 'Needs the HD renderer and an HD pack' : 'Needs WebGL2';
+      r.checked = r.value === selected;
+      r.closest('label').title = ok ? '' : r.value === 'enhanced' ? hdHint : webglHint;
     }
     for (const r of this.scaling.querySelectorAll('input')) r.checked = r.value === s.scaling;
     const wide = isWide(s);
@@ -273,10 +278,10 @@ export class SettingsDialog {
     this.scale.value = String(s.scale);
     this.crt.checked = s.crt;
     const info = this.filters.find(f => f.id === s.filter);
-    this.filterRows.hidden = s.mode !== 'filtered';
-    this.filter.disabled = !isModeAvailable('filtered');
+    this.filterRows.hidden = selected !== 'filtered';
+    this.filter.disabled = !filtered;
     this.scaleRow.hidden = !info?.scalable;
     this.crtRow.hidden = !info?.crt;
-    this.status.textContent = c.status;
+    this.status.textContent = !filtered ? webglHint : !enhanced ? hdHint : c.status;
   }
 }
