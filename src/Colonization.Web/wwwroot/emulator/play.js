@@ -159,9 +159,24 @@ function startMachine() {
   const frame = document.createElement('iframe');
   frame.title = 'Amiga display';
   frame.allowFullscreen = true;
-  frame.srcdoc = '<!doctype html><body style="margin:0;background:black"><div id="display" style="height:100vh"></div></body>';
+  // EmulatorJS replaces #display's inline styles and inherits its height from the body.
+  frame.srcdoc = '<!doctype html><body style="margin:0;background:black;height:100vh"><div id="display"></div></body>';
   frame.addEventListener('load', () => boot(frame), { once: true });
   $('#player').replaceChildren(frame);
+}
+
+function fitFloppyDisplay(machine) {
+  // The 4.2.1 floppy core expects the frontend to size its drawing buffer.
+  // Newer cores handle this themselves; CSS alone stretches a 300x150 bitmap.
+  const { canvas, Module } = machine.EJS_emulator;
+  function resize() {
+    const width = Math.round(canvas.clientWidth * machine.devicePixelRatio);
+    const height = Math.round(canvas.clientHeight * machine.devicePixelRatio);
+    if (width && height && (width !== canvas.width || height !== canvas.height))
+      Module.setCanvasSize(width, height);
+  }
+  machine.addEventListener('resize', resize);
+  resize();
 }
 
 function boot(frame) {
@@ -240,6 +255,7 @@ function boot(frame) {
         else if (failure.hidden && frame.isConnected) {
           reset.disabled = false;
           if (disks.length) {
+            fitFloppyDisplay(machine);
             const manager = machine.EJS_emulator.gameManager;
             drive = { frame, manager };
             const count = manager.getDiskCount();
